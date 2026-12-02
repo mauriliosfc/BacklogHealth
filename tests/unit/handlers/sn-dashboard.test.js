@@ -567,3 +567,127 @@ test('principal sem grupos: grupo listado em outra instância aparece uma vez s�
   expect(r.cardsHtml).toContain('data-group="X" data-sn-instance="b"');
   expect(r.cardsHtml).toContain('data-group="Y" data-sn-instance="a"');
 });
+
+// ── Saúde do card (filtro de saúde do dashboard) ──────────────────────────────
+
+describe('buildIncidentCardsHTML — saúde do grupo', () => {
+  const { buildIncidentCardsHTML } = require('../../../handlers/sn-dashboard');
+  const g = (o) => ({ name: 'G', total: 1, p1: 0, p2: 0, p3: 0, p4: 0, incidents: [], ...o });
+
+  test('P1 aberto = crítico (vermelho)', () => {
+    const html = buildIncidentCardsHTML([g({ p1: 1, p2: 3 })]);
+    expect(html).toContain('data-health="red"');
+    expect(html).toContain('background:var(--c-red)');
+  });
+
+  test('sem P1 e com 3 P2 = atenção (amarelo); 2 P2 ainda é saudável (padrão novo)', () => {
+    expect(buildIncidentCardsHTML([g({ p2: 3 })])).toContain('data-health="yellow"');
+    expect(buildIncidentCardsHTML([g({ p2: 2 })])).toContain('data-health="green"');
+  });
+
+  test('pílula de saúde com as razões para o tooltip e item de menu dos critérios', () => {
+    const html = buildIncidentCardsHTML([g({ p1: 1 })]);
+    expect(html).toContain('health-pill red');
+    expect(html).toContain('data-i18n="sn_health_lvl_red"');
+    expect(html).toContain('data-health-reasons="[{&quot;key&quot;:&quot;p1&quot;');
+    expect(html).toContain('onclick="openSnHealthConfig(this)"');
+  });
+
+  test('só P3/P4 = saudável (verde)', () => {
+    const html = buildIncidentCardsHTML([g({ p3: 4, p4: 1 })]);
+    expect(html).toContain('data-health="green"');
+    expect(html).toContain('background:var(--c-green)');
+  });
+
+  test('usa a saúde já calculada no grupo (g.health) quando existe', () => {
+    const html = buildIncidentCardsHTML([g({ p1: 5, health: { level: 'green', reasons: [] } })]);
+    expect(html).toContain('data-health="green"');
+  });
+});
+
+// ── Critérios configuráveis: contagens e SLA ──────────────────────────────────
+
+describe('computeGroupHealth', () => {
+  const { computeGroupHealth } = require('../../../handlers/sn-dashboard');
+  const DAY = 86_400_000, now = Date.parse('2026-12-02T12:00:00Z');
+  const iso = d => new Date(now - d * DAY).toISOString();
+
+  test('envelhecidos e sem atualização usam os dias do grupo', () => {
+    const grp = { name: 'A', total: 2, p1: 0, p2: 0, unassigned: 0,
+      _items: [{ opened: iso(40), updated: iso(1) }, { opened: iso(2), updated: iso(10) }] };
+    // padrão: 30 dias (envelhecido) e 7 dias (sem atualização) → 50% e 50% = crítico
+    expect(computeGroupHealth(grp, {}, now).reasons.map(r => r.key)).toEqual(expect.arrayContaining(['aged', 'stale']));
+    // grupo com 60 dias para envelhecido e 15 para sem atualização → nada
+    const cfg = { snHealth: { groups: { A: { aged: { days: 60 }, stale: { days: 15 } } } } };
+    expect(computeGroupHealth(grp, cfg, now).level).toBe('green');
+  });
+
+  test('sem responsável e SLA vencido entram no cálculo', () => {
+    const grp = { name: 'A', total: 4, p1: 0, p2: 0, unassigned: 1, slaBreached: 3, _items: [] };
+    const r = computeGroupHealth(grp, {}, now);
+    expect(r.level).toBe('red');
+    expect(r.reasons.find(x => x.key === 'unassigned')).toMatchObject({ value: 25, level: 'red' });
+    expect(r.reasons.find(x => x.key === 'slaBreached')).toMatchObject({ value: 3, level: 'red' });
+  });
+});
+
+describe('fetchSNGroups — base dos critérios', () => {
+  test('pede assigned_to e sys_updated_on e conta os sem responsável', async () => {
+    snGet.mockResolvedValue({ result: [
+      { number: 'I1', priority: '3', assignment_group: 'G', opened_at: '2026-01-01', sys_updated_on: '2026-01-02', assigned_to: '', sys_id: '1' },
+      { number: 'I2', priority: '3', assignment_group: 'G', opened_at: '2026-01-01', sys_updated_on: '2026-01-02', assigned_to: { value: 'u1', display_value: 'Ana' }, sys_id: '2' },
+    ] });
+    const { groups } = await snDash.fetchSNGroups(BASE_CFG.servicenow);
+    expect(snGet.mock.calls[0][1]).toContain('assigned_to,sys_updated_on');
+    expect(groups[0].unassigned).toBe(1);
+    expect(groups[0]._items).toHaveLength(2);
+    expect([...groups[0]._ids]).toEqual(['1', '2']);
+  });
+});
+
+describe('fetchSNSlaBreached', () => {
+  const snCfg = { instance: 'acme.service-now.com', user: 'u', pass: 'p' };
+
+  test('lista os incidentes distintos por grupo, só abertos, e filtra pelos grupos', async () => {
+    snGet.mockResolvedValue({ result: [
+      { task: { value: 't1' }, 'task.assignment_group': { value: 'x', display_value: 'G1' } },
+      { task: { value: 't1' }, 'task.assignment_group': { value: 'x', display_value: 'G1' } },
+      { task: { value: 't2' }, 'task.assignment_group': { value: 'x', display_value: 'G1' } },
+      { task: { value: 't3' }, 'task.assignment_group': { value: 'y', display_value: 'G2' } },
+    ] });
+    const r = await snDash.fetchSNSlaBreached(snCfg, ['G1', 'G2']);
+    expect(r).toEqual({ G1: ['t1', 't2'], G2: ['t3'] });
+    const url = decodeURIComponent(snGet.mock.calls[0][1]);
+    expect(url).toContain('table/task_sla');
+    expect(url).toContain('has_breached=true');
+    expect(url).toContain('task.assignment_group.nameING1,G2');
+    expect(url).toContain('task.state!=6');
+    expect(url).toContain('task.state!=7');
+  });
+
+  test('falha na consulta devolve null (critério ignorado, cards continuam)', async () => {
+    snGet.mockRejectedValue(new Error('403'));
+    expect(await snDash.fetchSNSlaBreached(snCfg, null)).toBeNull();
+  });
+
+});
+
+describe('fetchAndBuildCards — SLA vencido cruza com os abertos do grupo', () => {
+  test('SLA de incidente que não está aberto no grupo não conta', async () => {
+    getCfg.mockReturnValue({ servicenow: { instance: 'dev.service-now.com', user: 'u', pass: 'p', assignmentGroups: ['G'] } });
+    snGet.mockImplementation((_cfg, url) => {
+      if (url.startsWith('table/task_sla')) return Promise.resolve({ result: [
+        { task: { value: 'open1' },     'task.assignment_group': { display_value: 'G' } },
+        { task: { value: 'resolved9' }, 'task.assignment_group': { display_value: 'G' } },
+      ] });
+      if (url.includes('resolved_at')) return Promise.resolve({ result: [] });
+      return Promise.resolve({ result: [
+        { number: 'I1', priority: '4', assignment_group: 'G', opened_at: new Date().toISOString(), sys_updated_on: new Date().toISOString(), assigned_to: { value: 'u' }, sys_id: 'open1' },
+      ] });
+    });
+    const { cardsHtml } = await snDash.fetchAndBuildCards();
+    // 1 SLA vencido (o do resolvido é ignorado) → Atenção (padrão 1/3)
+    expect(cardsHtml).toContain('data-health="yellow"');
+    expect(cardsHtml).toContain('&quot;key&quot;:&quot;slaBreached&quot;,&quot;value&quot;:1');
+  });
+});

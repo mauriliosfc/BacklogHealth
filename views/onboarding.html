@@ -4,12 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Backlog Health — Setup</title>
+<link rel="stylesheet" href="/brand.css">
 <style>
 /* ── TOKENS ── */
 :root {
-  --bg-page:#020617;--bg-card:#0f172a;--bg-border:#1e293b;--bg-el:#1e293b;--bg-el2:#334155;
-  --text-1:#f1f5f9;--text-2:#cbd5e1;--text-muted:#94a3b8;--text-faint:#64748b;
-  --c-blue:#60a5fa;--c-blue-bg:#1e3a5f;--c-blue-bd:#2d5a8e;
+  --brand:#A100FF;--brand-2:#7500C0;--brand-on:#fff;--acn-purple:#A100FF;
+  --bg-page:#0b0b0f;--bg-card:#15151b;--bg-border:#26262f;--bg-el:#1f1f27;--bg-el2:#34343e;
+  --text-1:#f4f4f6;--text-2:#d4d4da;--text-muted:#a1a1ac;--text-faint:#75757f;
+  --brand-text:color-mix(in srgb,var(--brand) 60%,#fff);
+  --c-blue:var(--brand-text);--c-blue-bg:color-mix(in srgb,var(--brand) 18%,var(--bg-card));--c-blue-bd:color-mix(in srgb,var(--brand) 50%,var(--bg-card));
   --c-green:#22c55e;--c-green-bg:#14532d;--c-green-bd:#166534;
   --c-yellow:#f59e0b;--c-yellow-bg:#422006;
   --c-red:#ef4444;--c-red-bg:#450a0a;
@@ -18,9 +21,10 @@
   --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:18px;--t:.18s ease;
 }
 [data-theme="light"]{
-  --bg-page:#f0f4f8;--bg-card:#fff;--bg-border:#e2e8f0;--bg-el:#f8fafc;--bg-el2:#e2e8f0;
-  --text-1:#0f172a;--text-2:#1e293b;--text-muted:#475569;--text-faint:#94a3b8;
-  --c-blue:#2563eb;--c-blue-bg:#dbeafe;--c-blue-bd:#93c5fd;
+  --bg-page:#f4f4f6;--bg-card:#fff;--bg-border:#e4e4ea;--bg-el:#f9f9fb;--bg-el2:#e4e4ea;
+  --text-1:#0b0b0f;--text-2:#1d1d23;--text-muted:#52525c;--text-faint:#a1a1ac;
+  --brand-text:color-mix(in srgb,var(--brand) 88%,#000);
+  --c-blue:var(--brand-text);--c-blue-bg:color-mix(in srgb,var(--brand) 10%,#fff);--c-blue-bd:color-mix(in srgb,var(--brand) 40%,#fff);
   --c-green:#16a34a;--c-green-bg:#dcfce7;--c-green-bd:#86efac;
   --c-yellow:#d97706;--c-yellow-bg:#fef3c7;
   --c-red:#dc2626;--c-red-bg:#fee2e2;
@@ -116,9 +120,9 @@ input{font-family:inherit}
   background:var(--bg-el2);transition:all .3s ease;
 }
 .step-dot.active{
-  width:24px;border-radius:4px;background:var(--c-blue);
+  width:24px;border-radius:4px;background: var(--brand);
 }
-.step-dot.done{background:var(--c-blue);opacity:.45}
+.step-dot.done{background: var(--brand);opacity:.45}
 .step-label{
   font-size:12px;color:var(--text-faint);font-weight:500;
   letter-spacing:.4px;
@@ -148,12 +152,12 @@ input{font-family:inherit}
   white-space:nowrap;
 }
 .btn-primary{
-  background:linear-gradient(135deg,#3b82f6,#6d28d9);color:#fff;
-  box-shadow:0 2px 12px rgba(59,130,246,.25);
+  background:var(--brand);color:var(--brand-on);
+  box-shadow:0 2px 12px color-mix(in srgb,var(--brand) 30%,transparent);
 }
 .btn-primary:hover:not(:disabled){
-  background:linear-gradient(135deg,#2563eb,#5b21b6);
-  box-shadow:0 4px 20px rgba(59,130,246,.4);transform:translateY(-1px);
+  background:color-mix(in srgb,var(--brand) 82%,#000);
+  box-shadow:0 4px 20px color-mix(in srgb,var(--brand) 45%,transparent);transform:translateY(-1px);
 }
 .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
 .btn-ghost{
@@ -211,13 +215,13 @@ input{font-family:inherit}
 @media(max-width:720px){.brand-logo-wrap{justify-content:center}}
 .brand-logo-icon{
   width:64px;height:64px;border-radius:20px;flex-shrink:0;
-  background:linear-gradient(135deg,#3b82f6,#7c3aed);
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
   display:flex;align-items:center;justify-content:center;
-  box-shadow:0 8px 32px rgba(59,130,246,.35);
+  box-shadow:0 8px 32px color-mix(in srgb,var(--brand) 35%,transparent);
 }
 .brand-name{
   font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1;
-  background:linear-gradient(135deg,#60a5fa,#a78bfa);
+  background:linear-gradient(135deg,var(--brand-text),color-mix(in srgb,var(--brand-2) 55%,#fff));
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
   background-clip:text;
 }
@@ -270,7 +274,7 @@ input{font-family:inherit}
 }
 .ob-lang-btn .lang-check{
   width:14px;height:14px;border-radius:50%;
-  background:var(--c-blue);display:none;
+  background: var(--brand);display:none;
   align-items:center;justify-content:center;flex-shrink:0;margin-left:2px;
 }
 .ob-lang-btn.active .lang-check{display:flex}
@@ -305,17 +309,17 @@ input{font-family:inherit}
   display:flex;align-items:center;justify-content:center;
   background:var(--bg-el2);transition:all .2s ease;
 }
-.selected-blue .mc-checkmark,.selected-both .mc-checkmark{background:var(--c-blue)}
+.selected-blue .mc-checkmark,.selected-both .mc-checkmark{background: var(--brand)}
 .selected-purple .mc-checkmark{background:var(--c-purple)}
 .mc-icon{
   width:44px;height:44px;border-radius:var(--r-md);
   display:flex;align-items:center;justify-content:center;
   background:var(--bg-el);border:1px solid var(--bg-border);flex-shrink:0;
 }
-.mc-icon-az{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.2);color:var(--c-blue)}
+.mc-icon-az{background:var(--c-blue-bg);border-color:var(--c-blue-bd);color:var(--c-blue)}
 .mc-icon-sn{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.2);color:var(--c-purple)}
 .mc-icon-both{
-  background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(167,139,250,.12));
+  background:linear-gradient(135deg,var(--c-blue-bg),rgba(167,139,250,.12));
   border-color:rgba(96,165,250,.2);
 }
 .mc-title{font-size:15px;font-weight:700;color:var(--text-1)}
@@ -358,7 +362,7 @@ input{font-family:inherit}
   display:flex;align-items:center;justify-content:center;
   font-size:13px;font-weight:700;
 }
-.pt-az{background:rgba(59,130,246,.15);color:var(--c-blue)}
+.pt-az{background:var(--c-blue-bg);color:var(--c-blue)}
 .pt-sn{background:rgba(167,139,250,.15);color:var(--c-purple)}
 
 /* form fields */
@@ -488,7 +492,7 @@ input{font-family:inherit}
   transition:all .2s;
 }
 .proj-card.selected .proj-check{
-  background:var(--c-blue);border-color:var(--c-blue);
+  background: var(--brand);border-color:var(--c-blue);
 }
 .proj-meta{font-size:11px;color:var(--text-faint)}
 
@@ -545,7 +549,7 @@ input{font-family:inherit}
   border:2px solid var(--bg-el2);background:transparent;
   display:flex;align-items:center;justify-content:center;transition:all .15s;
 }
-.proj-team-row.sel .proj-team-check{background:var(--c-blue);border-color:var(--c-blue)}
+.proj-team-row.sel .proj-team-check{background: var(--brand);border-color:var(--c-blue)}
 .proj-team-label{font-size:12px;font-weight:600;color:var(--text-1);flex:1}
 .proj-team-wit{display:none;align-items:center;gap:6px}
 .proj-team-row.sel .proj-team-wit{display:flex}
@@ -686,6 +690,7 @@ input{font-family:inherit}
 <div class="bg-grid" aria-hidden="true"></div>
 
 <!-- theme toggle -->
+<div class="powered-by powered-by--fixed" data-powered-by></div>
 <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
   <span class="icon-dark">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -715,6 +720,7 @@ input{font-family:inherit}
 
       <!-- left: brand -->
       <div class="brand-col">
+        <div class="brand-logo-box onb-brand"><img data-brand-logo src="/brand/accenture.svg" alt="Accenture"></div>
         <div class="brand-logo-wrap">
           <div class="brand-logo-icon" aria-hidden="true">
             <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
@@ -880,12 +886,12 @@ input{font-family:inherit}
 
         <!-- Card C: Both (pre-selected) -->
         <div class="monitor-card selected-both" id="cardC" onclick="selectMonitor('C')">
-          <div class="mc-checkmark" id="checkC" style="background:var(--c-blue)">
+          <div class="mc-checkmark" id="checkC" style="background: var(--brand)">
             <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <div style="display:flex;align-items:center;gap:0">
             <div class="mc-icon mc-icon-both" style="width:38px;height:38px">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--c-blue)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
               </svg>
             </div>
@@ -2173,6 +2179,8 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 <script type="module">
 import { initI18n, applyTranslations, t, setLocale, getLocale } from '/modules/i18n.js';
 import { mountSnMcpPanel } from '/modules/snMcpPanel.js';
+import { initBranding } from '/modules/branding.js';
+initBranding();
 await initI18n();
 applyTranslations();
 window._t = t;

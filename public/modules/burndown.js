@@ -243,8 +243,8 @@ function buildBurndownChart(allSprints, highlightKey) {
   const yLabels = yTicks.map(v => {
     const y = yOf(v);
     return '<line x1="' + PL + '" y1="' + y + '" x2="' + (W - PR) + '" y2="' + y +
-           '" stroke="rgba(255,255,255,.06)" stroke-width="1" stroke-dasharray="3,4"/>' +
-           '<text x="' + (PL - 7) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + v + '</text>';
+           '" stroke="var(--bg-border)" stroke-width="1" stroke-dasharray="3,4"/>' +
+           '<text x="' + (PL - 7) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--text-faint)">' + v + '</text>';
   }).join('');
 
   const step    = Math.max(1, Math.ceil(totalDays / 8));
@@ -252,7 +252,7 @@ function buildBurndownChart(allSprints, highlightKey) {
     const i = days.indexOf(day);
     const x = xOf(i);
     const label = day.toLocaleDateString(dateLocale, { day: '2-digit', month: 'short' });
-    return '<text x="' + x + '" y="' + (H - PB + 16) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + label + '</text>';
+    return '<text x="' + x + '" y="' + (H - PB + 16) + '" text-anchor="middle" font-size="10" fill="var(--text-faint)">' + label + '</text>';
   }).join('');
 
   const todayLine = isActive
@@ -273,9 +273,9 @@ function buildBurndownChart(allSprints, highlightKey) {
     if (isToday) {
       out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="10" fill="#ef4444" opacity=".12" class="bd-pulse-ring"/>';
       out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="8" fill="none" stroke="#ef4444" stroke-width="1.5" opacity=".7"/>';
-      out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="#22c55e" stroke="#0f172a" stroke-width="2"/>';
+      out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="var(--brand)" stroke="var(--bg-card)" stroke-width="2"/>';
     } else {
-      out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="4" fill="#22c55e" stroke="#0f172a" stroke-width="1.5"/>';
+      out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="4" fill="var(--brand)" stroke="var(--bg-card)" stroke-width="1.5"/>';
     }
     out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="14" fill="transparent" class="bd-hit"' +
       ' data-bd-date="' + p.dateStr + '" data-bd-pts="' + p.rem + '" data-bd-ideal="' + p.idealAt + '"' +
@@ -287,20 +287,20 @@ function buildBurndownChart(allSprints, highlightKey) {
     '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="width:90%;display:block;margin:0 auto">' +
       '<defs>' +
       '<linearGradient id="bd-fill" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="#22c55e" stop-opacity=".22"/>' +
-      '<stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>' +
+      '<stop offset="0%" stop-color="var(--brand)" stop-opacity=".22"/>' +
+      '<stop offset="100%" stop-color="var(--brand)" stop-opacity="0"/>' +
       '</linearGradient>' +
       '<filter id="bd-glow"><feGaussianBlur stdDeviation="2.5" result="blur"/>' +
       '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       '</defs>' +
       yLabels +
-      '<line x1="' + PL + '" y1="' + PT + '" x2="' + PL + '" y2="' + (H - PB) + '" stroke="#1e293b" stroke-width="1"/>' +
-      '<line x1="' + PL + '" y1="' + (H - PB) + '" x2="' + (W - PR) + '" y2="' + (H - PB) + '" stroke="#1e293b" stroke-width="1"/>' +
-      '<polyline points="' + idealPts + '" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,5"/>' +
+      '<line x1="' + PL + '" y1="' + PT + '" x2="' + PL + '" y2="' + (H - PB) + '" stroke="var(--bg-border)" stroke-width="1"/>' +
+      '<line x1="' + PL + '" y1="' + (H - PB) + '" x2="' + (W - PR) + '" y2="' + (H - PB) + '" stroke="var(--bg-border)" stroke-width="1"/>' +
+      '<polyline points="' + idealPts + '" fill="none" stroke="var(--text-faintr)" stroke-width="1.5" stroke-dasharray="5,5"/>' +
       (areaPoints ? '<polygon points="' + areaPoints + '" fill="url(#bd-fill)"/>' : '') +
       (realPtsData.length > 1
         ? '<polyline points="' + realPtsData.map(p => p.x + ',' + p.y).join(' ') +
-          '" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linejoin="round" filter="url(#bd-glow)"/>'
+          '" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round" filter="url(#bd-glow)"/>'
         : '') +
       todayLine +
       xLabels +

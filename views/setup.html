@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <title>Backlog Health — {{TITLE}}</title>
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-<script>(function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);if(navigator.userAgent.indexOf('Electron')!==-1)document.body.classList.add('electron-app');})();</script>
+<script>(function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);try{var b=JSON.parse(localStorage.getItem('branding')||'null');if(b&&b.primary){var s=document.documentElement.style;s.setProperty('--brand',b.primary);s.setProperty('--brand-2',b.secondary||b.primary);s.setProperty('--brand-on',b.on||'#FFFFFF');document.documentElement.dataset.brand=b.preset||'';}}catch(e){}if(navigator.userAgent.indexOf('Electron')!==-1)document.body.classList.add('electron-app');})();</script>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/snmcp.css">
 </head>
 <body class="setup-body">
@@ -13,7 +14,9 @@
 <!-- ── Top bar ── -->
 <div class="su-topbar">
   <div class="su-topbar-logo">
-    <img src="/icons/icon.svg" width="28" height="28" alt="Backlog Health" style="display:block;border-radius:6px;">
+    <div class="brand-logo-box topbar-brand"><img data-brand-logo src="/brand/accenture.svg" alt="Accenture"></div>
+    <span class="topbar-brand-sep"></span>
+    <svg class="app-icon" width="28" height="28" viewBox="0 0 512 512" role="img" aria-label="Backlog Health"><rect class="ai-bg" width="512" height="512" rx="118"/><line class="ai-base" x1="44" y1="329" x2="468" y2="329" stroke-width="4"/><path class="ai-line" d="M 44,329 L 132,329 L 168,395 L 256,132 L 329,329 L 468,329" fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle class="ai-dot" cx="256" cy="132" r="20"/></svg>
     <div>
       <div class="su-topbar-name">Backlog Health</div>
       <div class="su-topbar-sub">DEVOPS INTELLIGENCE</div>
@@ -29,7 +32,7 @@
       <button class="btn-lang" data-lang="en" onclick="setLocale('en')" title="English">EN</button>
       <button class="btn-lang" data-lang="es" onclick="setLocale('es')" title="Español">ES</button>
     </div>
-    <button class="btn-theme-top" id="btnTheme" onclick="toggleTheme()">☀️</button>
+    <button class="btn-theme-top" id="btnTheme" onclick="toggleTheme()"><svg class="ic-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/></svg><svg class="ic-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 016.4 2.5a5.5 5.5 0 107.1 7.1z"/></svg></button>
   </div>
 </div>
 
@@ -59,6 +62,12 @@
         <span data-i18n="settings_tab_ai">Copilot AI</span>
         <span class="su-tab-badge" id="tab-badge-ai"></span>
         <span class="su-tab-dirty" id="dirty-ai" style="display:none" title="Unsaved changes"></span>
+      </button>
+
+      <button class="su-tab-btn" data-tab="branding" onclick="switchTab('branding')">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5a5.5 5.5 0 100 11c.8 0 1.2-.5 1.2-1.1 0-.7-.5-.9-.5-1.5 0-.6.5-1 1.1-1h1.3c1.3 0 2.4-1 2.4-2.4C12.5 3.7 10 1.5 7 1.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="4.3" cy="6.3" r=".9" fill="currentColor"/><circle cx="6.5" cy="4.2" r=".9" fill="currentColor"/><circle cx="9.2" cy="4.8" r=".9" fill="currentColor"/></svg>
+        <span data-i18n="settings_tab_branding">Appearance</span>
+        <span class="su-tab-dirty" id="dirty-branding" style="display:none" title="Unsaved changes"></span>
       </button>
 
     </div>
@@ -424,6 +433,94 @@
       </div>
     </div>
 
+<!-- ─────────────────────── Aparência (marca) ─────────────────────── -->
+    <div class="su-tab-panel" id="panel-branding">
+      <div class="su-tab-body">
+        <div class="su-tab-inner">
+
+          <div class="su-tab-page-header">
+            <h1 class="su-tab-page-title" data-i18n="settings_tab_branding">Appearance</h1>
+          </div>
+
+          <div class="br-layout">
+            <div class="su-form-card br-form">
+              <div class="su-hint" data-i18n="branding_hint">Choose the client brand. Colors and logo change across the whole app. The "Powered by Accenture" signature is always shown.</div>
+
+              <div class="su-field">
+                <label class="su-label" for="br-preset" data-i18n="branding_preset_label">BRAND</label>
+                <select id="br-preset" class="su-input br-select" onchange="brOnPresetChange()"></select>
+              </div>
+
+              <div id="br-custom" style="display:none">
+                <div class="su-field">
+                  <label class="su-label" for="br-name" data-i18n="branding_client_name">CLIENT NAME</label>
+                  <div class="su-input-wrap">
+                    <input type="text" id="br-name" class="su-input" maxlength="60" autocomplete="off" oninput="brOnCustomInput()">
+                  </div>
+                </div>
+
+                <div class="br-color-row">
+                  <div class="su-field">
+                    <label class="su-label" for="br-primary-hex" data-i18n="branding_primary">PRIMARY COLOR</label>
+                    <div class="br-color-input">
+                      <input type="color" id="br-primary" value="#A100FF" oninput="brSyncColor('primary', this.value)">
+                      <input type="text" id="br-primary-hex" class="su-input" maxlength="7" value="#A100FF" oninput="brSyncColor('primary', this.value, true)">
+                    </div>
+                  </div>
+                  <div class="su-field">
+                    <label class="su-label" for="br-secondary-hex" data-i18n="branding_secondary">SECONDARY COLOR</label>
+                    <div class="br-color-input">
+                      <input type="color" id="br-secondary" value="#7500C0" oninput="brSyncColor('secondary', this.value)">
+                      <input type="text" id="br-secondary-hex" class="su-input" maxlength="7" value="#7500C0" oninput="brSyncColor('secondary', this.value, true)">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="su-field">
+                  <label class="su-label" data-i18n="branding_logo">LOGO</label>
+                  <div class="br-logo-row">
+                    <div class="br-logo-thumb" id="br-logo-thumb"><span data-i18n="branding_logo_none">No logo</span></div>
+                    <div class="br-logo-actions">
+                      <label class="su-btn-ghost br-file-btn">
+                        <input type="file" id="br-logo-file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="brOnLogoFile(this)" hidden>
+                        <span data-i18n="branding_logo_upload">Upload logo</span>
+                      </label>
+                      <button type="button" class="su-btn-ghost" id="br-logo-remove" onclick="brRemoveLogo()" data-i18n="branding_logo_remove">Remove</button>
+                    </div>
+                  </div>
+                  <div class="su-hint" data-i18n="branding_logo_hint">PNG, JPG, SVG or WEBP up to 300 KB. Prefer a horizontal logo with transparent background.</div>
+                </div>
+              </div>
+
+              <button type="button" class="su-btn-ghost br-reset" onclick="brReset()" data-i18n="branding_reset">Restore Accenture default</button>
+            </div>
+
+            <div class="br-preview" aria-hidden="true">
+              <div class="su-label" data-i18n="branding_preview">PREVIEW</div>
+              <div class="br-prev-app">
+                <div class="br-prev-side">
+                  <div class="brand-logo-box br-prev-logo"><img data-brand-logo src="/brand/accenture.svg" alt=""></div>
+                  <div class="br-prev-link br-prev-link--active">Dashboard</div>
+                  <div class="br-prev-link">Team Capacity</div>
+                  <div class="br-prev-link">Delivery Plan</div>
+                  <div class="br-prev-pb powered-by" data-powered-by></div>
+                </div>
+                <div class="br-prev-main">
+                  <div class="br-prev-card">
+                    <div class="br-prev-card-head"><span class="br-prev-dot"></span><b data-brand-name>Accenture</b></div>
+                    <div class="br-prev-bar"><span style="width:68%"></span></div>
+                    <div class="br-prev-chips"><span class="br-prev-chip">Sprint 24</span><span class="br-prev-chip br-prev-chip--2">68%</span></div>
+                  </div>
+                  <div class="br-prev-btns"><span class="br-prev-btn">Primary</span><span class="br-prev-btn br-prev-btn--ghost">Secondary</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
   </div>
   <!-- end .su-tab-panels -->
 
@@ -457,11 +554,23 @@
       <span id="lbl-save-ai" data-i18n="settings_save_ai">Save AI Config</span>
     </button>
   </div>
+  <div class="su-footer-actions" id="footer-branding" style="display:none">
+    <span class="su-tab-save-msg" id="branding-msg" style="display:none"></span>
+    <button class="su-save-btn" id="btn-save-branding" onclick="doSaveBranding()">
+      <span class="spinner" id="sp-branding" style="display:none"></span>
+      <span id="lbl-save-branding" data-i18n="settings_save_branding">Save appearance</span>
+    </button>
+  </div>
+  <div class="powered-by" data-powered-by></div>
 </div>
 
 <script type="module">
   import { initI18n, applyTranslations, t, setLocale, getLocale } from '/modules/i18n.js';
   import { mountSnMcpPanel } from '/modules/snMcpPanel.js';
+  import { initBranding, applyBranding, getBranding } from '/modules/branding.js';
+  window.applyBranding = applyBranding;
+  window.getBranding   = getBranding;
+  window._brandingReady = initBranding();
   await initI18n();
   applyTranslations();
   window._t = t;
@@ -519,6 +628,7 @@
     // Adiado: ao restaurar a aba no carregamento, o restante do script ainda não rodou
     if (tab === 'sn')       { setTimeout(() => _snLoadGlobalGroups(), 0); }
     if (tab === 'ai')       aiLoad();
+    if (tab === 'branding') { setTimeout(() => brLoad(), 0); }
     try { sessionStorage.setItem('settings_tab', tab); } catch(_) {}
   }
 
@@ -527,7 +637,7 @@
     try {
       const urlTab  = new URLSearchParams(location.search).get('tab');
       const storTab = sessionStorage.getItem('settings_tab');
-      const allowed = ['azure','sn','projects','ai'];
+      const allowed = ['azure','sn','projects','ai','branding'];
       const tab = (urlTab && allowed.includes(urlTab)) ? urlTab : storTab;
       if (tab && allowed.includes(tab)) switchTab(tab === 'projects' ? 'azure' : tab);
     } catch(_) {}
@@ -656,7 +766,7 @@
     document.documentElement.setAttribute('data-theme', t);
     localStorage.setItem('theme', t);
     const btn = document.getElementById('btnTheme');
-    if (btn) { btn.textContent = t === 'dark' ? '☀️' : '🌙'; }
+    if (btn) { btn.title = t === 'dark' ? 'Tema claro' : 'Tema escuro'; }
   }
   function toggleTheme() { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
   setTheme(localStorage.getItem('theme') || 'dark');
@@ -1968,6 +2078,154 @@
     btn.disabled = false;
     document.getElementById('sp-ai').style.display  = 'none';
     document.getElementById('lbl-save-ai').textContent = _tr('settings_save_ai', 'Save AI Config');
+  }
+
+  // ── Aparência (marca) ─────────────────────────────────────────────────────
+  // Prévia ao vivo com applyBranding (sem gravar); o save grava no servidor.
+  let _brPresets = [], _brSaved = null, _brLogo = null, _brLogoRemoved = false, _brLoaded = false;
+  const _BR_HEX = /^#[0-9a-f]{6}$/i;
+
+  function _brReady(fn) {
+    // applyBranding vem do <script type="module">, que roda depois deste script
+    if (typeof window.applyBranding === 'function') return fn();
+    setTimeout(() => _brReady(fn), 50);
+  }
+
+  async function brLoad() {
+    if (_brLoaded) return;
+    _brLoaded = true;
+    try {
+      const r = await fetch('/api/branding/presets');
+      const data = await r.json();
+      _brPresets = data.presets || [];
+      _brSaved   = data.active;
+      const sel = document.getElementById('br-preset');
+      sel.innerHTML = _brPresets.map(p => '<option value="' + p.id + '">' + _escHtml(p.name) + '</option>').join('')
+        + '<option value="custom">' + _escHtml(_tr('branding_custom', 'Custom')) + '</option>';
+      _brFill(_brSaved);
+    } catch (e) { showMsg('branding-msg', 'err', e.message); _brLoaded = false; }
+  }
+
+  function _brFill(b) {
+    document.getElementById('br-preset').value = b.preset;
+    const base = b.custom ? b : (_brPresets.find(p => p.id === 'accenture') || b);
+    document.getElementById('br-name').value = b.custom ? (b.name || '') : '';
+    brSyncColor('primary',   b.custom ? b.primary : base.primary, false, true);
+    brSyncColor('secondary', b.custom ? b.secondary : base.secondary, false, true);
+    _brLogo = b.custom && b.logo && b.logo.startsWith('data:') ? b.logo : null;
+    _brLogoRemoved = false;
+    _brRenderLogo();
+    document.getElementById('br-custom').style.display = b.preset === 'custom' ? 'block' : 'none';
+  }
+
+  function _brRenderLogo() {
+    const thumb = document.getElementById('br-logo-thumb');
+    thumb.innerHTML = _brLogo
+      ? '<img src="' + _brLogo + '" alt="">'
+      : '<span>' + _escHtml(_tr('branding_logo_none', 'No logo')) + '</span>';
+    document.getElementById('br-logo-remove').style.display = _brLogo ? '' : 'none';
+  }
+
+  function _brCurrent() {
+    const preset = document.getElementById('br-preset').value;
+    if (preset !== 'custom') {
+      const p = _brPresets.find(x => x.id === preset);
+      return p ? { preset: p.id, name: p.name, primary: p.primary, secondary: p.secondary, on: p.on, logo: p.logo, logoDark: p.logoDark, custom: false } : null;
+    }
+    const acn = _brPresets.find(x => x.id === 'accenture') || {};
+    const primary   = document.getElementById('br-primary-hex').value.trim();
+    const secondary = document.getElementById('br-secondary-hex').value.trim();
+    const ok = _BR_HEX.test(primary);
+    return {
+      preset: 'custom',
+      name: document.getElementById('br-name').value.trim() || acn.name || 'Accenture',
+      primary: ok ? primary.toUpperCase() : acn.primary,
+      secondary: _BR_HEX.test(secondary) ? secondary.toUpperCase() : (ok ? primary : acn.primary),
+      on: _brContrast(ok ? primary : acn.primary),
+      logo: _brLogo || acn.logo, logoDark: _brLogo ? null : acn.logoDark, custom: true,
+    };
+  }
+
+  // Mesmo cálculo de utils/brandPresets.js (contrastText)
+  function _brContrast(hex) {
+    const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(hex.slice(i, i + 2), 16)));
+    const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.0537) ? '#FFFFFF' : '#0B0B0F';
+  }
+
+  function _brPreview() {
+    const b = _brCurrent();
+    if (b) _brReady(() => window.applyBranding(b, { persist: false }));
+  }
+
+  function brOnPresetChange() {
+    const preset = document.getElementById('br-preset').value;
+    document.getElementById('br-custom').style.display = preset === 'custom' ? 'block' : 'none';
+    markDirty('branding');
+    _brPreview();
+  }
+
+  function brOnCustomInput() { markDirty('branding'); _brPreview(); }
+
+  function brSyncColor(which, value, fromText, silent) {
+    const v = (value || '').trim();
+    const hexEl = document.getElementById('br-' + which + '-hex');
+    const colEl = document.getElementById('br-' + which);
+    if (!fromText) hexEl.value = v.toUpperCase();
+    if (_BR_HEX.test(v)) { colEl.value = v.toLowerCase(); hexEl.classList.remove('su-input--err'); }
+    else hexEl.classList.add('su-input--err');
+    if (!silent) brOnCustomInput();
+  }
+
+  function brOnLogoFile(input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > 300 * 1024) { showMsg('branding-msg', 'err', _tr('branding_logo_too_big', 'Logo too large (max. 300 KB).')); return; }
+    const reader = new FileReader();
+    reader.onload = () => { _brLogo = reader.result; _brLogoRemoved = false; _brRenderLogo(); brOnCustomInput(); };
+    reader.readAsDataURL(file);
+  }
+
+  function brRemoveLogo() { _brLogo = null; _brLogoRemoved = true; _brRenderLogo(); brOnCustomInput(); }
+
+  function brReset() {
+    document.getElementById('br-preset').value = 'accenture';
+    brOnPresetChange();
+  }
+
+  async function doSaveBranding() {
+    const b = _brCurrent();
+    if (!b) return;
+    const body = { preset: b.preset };
+    if (b.preset === 'custom') {
+      const primary = document.getElementById('br-primary-hex').value.trim();
+      if (!_BR_HEX.test(primary)) { showMsg('branding-msg', 'err', _tr('branding_err_color', 'Invalid color. Use #RRGGBB.')); return; }
+      Object.assign(body, { primary, secondary: b.secondary, clientName: document.getElementById('br-name').value.trim() });
+      if (_brLogo && _brLogo !== (_brSaved && _brSaved.logo)) body.logoDataUrl = _brLogo;
+      if (_brLogoRemoved && !_brLogo) body.removeLogo = true;
+    }
+    const btn = document.getElementById('btn-save-branding');
+    btn.disabled = true;
+    document.getElementById('sp-branding').style.display = 'inline-block';
+    document.getElementById('lbl-save-branding').textContent = _tr('settings_save_branding_saving', 'Saving…');
+    try {
+      const r = await fetch('/api/branding', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.ok) {
+        _brSaved = data.branding;
+        _brReady(() => window.applyBranding(data.branding));
+        window.electronAPI?.brandingChanged?.({ primary: data.branding.primary, on: data.branding.on, preset: data.branding.preset });
+        showMsg('branding-msg', 'ok', _tr('settings_save_branding_ok', 'Appearance saved!'));
+        clearDirty('branding');
+      } else {
+        showMsg('branding-msg', 'err', data.error || _tr('setup_err_save', 'Error saving settings.'));
+      }
+    } catch (e) { showMsg('branding-msg', 'err', e.message); }
+    btn.disabled = false;
+    document.getElementById('sp-branding').style.display = 'none';
+    document.getElementById('lbl-save-branding').textContent = _tr('settings_save_branding', 'Save appearance');
   }
 
   // ── Init ──────────────────────────────────────────────────────────────────

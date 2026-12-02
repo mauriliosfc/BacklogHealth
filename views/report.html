@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <title>Review Mensal — {{PROJECT}}</title>
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-<script>(function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);if(navigator.userAgent.indexOf('Electron')!==-1)document.body.classList.add('electron-app');})();</script>
+<script>(function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);try{var b=JSON.parse(localStorage.getItem('branding')||'null');if(b&&b.primary){var s=document.documentElement.style;s.setProperty('--brand',b.primary);s.setProperty('--brand-2',b.secondary||b.primary);s.setProperty('--brand-on',b.on||'#FFFFFF');document.documentElement.dataset.brand=b.preset||'';}}catch(e){}if(navigator.userAgent.indexOf('Electron')!==-1)document.body.classList.add('electron-app');})();</script>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/brand.css">
 <script>
 window.__REPORT_PAYLOAD__  = {{PAYLOAD}};
 window.__REPORT_PROJECTS__ = {{PROJECTS}};
@@ -20,7 +21,9 @@ window.__REPORT_MONTHS__   = {{MONTHS_JSON}};
 <div class="report-topbar">
   <div class="report-topbar-left">
     <a href="/" class="report-logo">
-      <span class="report-logo-icon">📋</span>
+      <div class="brand-logo-box topbar-brand"><img data-brand-logo src="/brand/accenture.svg" alt="Accenture"></div>
+      <span class="topbar-brand-sep"></span>
+      <svg class="app-icon report-logo-icon" width="26" height="26" viewBox="0 0 512 512" role="img" aria-label="Backlog Health"><rect class="ai-bg" width="512" height="512" rx="118"/><line class="ai-base" x1="44" y1="329" x2="468" y2="329" stroke-width="4"/><path class="ai-line" d="M 44,329 L 132,329 L 168,395 L 256,132 L 329,329 L 468,329" fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle class="ai-dot" cx="256" cy="132" r="20"/></svg>
       <div>
         <div class="report-logo-name">Backlog Health</div>
         <div class="report-logo-sub">SERVICE DELIVERY REPORT</div>
@@ -36,7 +39,7 @@ window.__REPORT_MONTHS__   = {{MONTHS_JSON}};
   </div>
   <div class="report-topbar-right">
     <span class="report-generated" id="report-generated"></span>
-    <button class="btn-theme-top" id="btnTheme" onclick="toggleTheme()">&#9728;&#65039;</button>
+    <button class="btn-theme-top" id="btnTheme" onclick="toggleTheme()"><svg class="ic-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/></svg><svg class="ic-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 016.4 2.5a5.5 5.5 0 107.1 7.1z"/></svg></button>
   </div>
 </div>
 
@@ -45,6 +48,7 @@ window.__REPORT_MONTHS__   = {{MONTHS_JSON}};
   <div id="report-content" class="report-content">
     <div class="report-loading">Loading report…</div>
   </div>
+  <footer class="report-footer"><div class="powered-by" data-powered-by></div></footer>
 </div>
 
 <script>
@@ -52,10 +56,9 @@ function toggleTheme() {
   const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem('theme', t);
-  document.getElementById('btnTheme').textContent = t === 'dark' ? '☀️' : '🌙';
 }
 const _t = localStorage.getItem('theme') || 'dark';
-document.getElementById('btnTheme').textContent = _t === 'dark' ? '☀️' : '🌙';
+document.getElementById('btnTheme').title = _t === 'dark' ? 'Tema claro' : 'Tema escuro';
 
 function changeProject(name) {
   window.location.href = '/report?project=' + encodeURIComponent(name) + '&month=' + window.__REPORT_MONTH__;
@@ -93,5 +96,6 @@ function refreshReport() {
 })();
 </script>
 <script type="module" src="/modules/report.js"></script>
+<script type="module">import { initBranding } from '/modules/branding.js'; initBranding();</script>
 </body>
 </html>
