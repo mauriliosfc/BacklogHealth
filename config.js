@@ -162,6 +162,15 @@ function saveAiConfig(ai) {
   fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2), "utf8");
 }
 
+function getBrandingCfg() {
+  return cfg.branding || null;
+}
+
+function saveBrandingConfig(branding) {
+  cfg.branding = branding;
+  fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2), "utf8");
+}
+
 function getGithubCfg() {
   return cfg.github || null;
 }
@@ -275,4 +284,4 @@ function getAppMode() {
   return 'empty';
 }
 
-module.exports = { PORT, CONFIG_PATH, loadConfig, saveConfig, getAuth, authFor, getCfg, parseOrgInput, getProjectNames, getProjectConfig, getDisplayName, getBaseDisplayName, assignProjectKeys, orgIdFor, getOrganizations, getOrg, orgLabel, getAiCfg, saveAiConfig, getGithubCfg, getSnConfig, saveSnConfig, getProjectSnGroup, getAppMode, getSnInstances, getSnInstance, getProjectSnContext, snLabel, snPublic, uniqueSnId };
+module.exports = { PORT, CONFIG_PATH, loadConfig, saveConfig, getAuth, authFor, getCfg, parseOrgInput, getProjectNames, getProjectConfig, getDisplayName, getBaseDisplayName, assignProjectKeys, orgIdFor, getOrganizations, getOrg, orgLabel, getAiCfg, saveAiConfig, getBrandingCfg, saveBrandingConfig, getGithubCfg, getSnConfig, saveSnConfig, getProjectSnGroup, getAppMode, getSnInstances, getSnInstance, getProjectSnContext, snLabel, snPublic, uniqueSnId };

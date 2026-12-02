@@ -1,7 +1,7 @@
 const fs   = require('fs');
 const os   = require('os');
 const path = require('path');
-const { resolveLang, resolveTheme, splashText, readPrefs, writePrefs } = require('../../../electron/splashPrefs');
+const { resolveLang, resolveTheme, resolveBrandColor, splashText, readPrefs, writePrefs } = require('../../../electron/splashPrefs');
 
 describe('resolveLang', () => {
   test('usa o idioma salvo quando é suportado', () => {
@@ -31,6 +31,18 @@ describe('resolveTheme', () => {
   test('sem tema salvo segue o Windows', () => {
     expect(resolveTheme(undefined, true)).toBe('dark');
     expect(resolveTheme('azul', false)).toBe('light');
+  });
+});
+
+describe('resolveBrandColor', () => {
+  test('usa a cor salva quando é #RRGGBB (em maiúsculas)', () => {
+    expect(resolveBrandColor('#007e7a')).toBe('#007E7A');
+  });
+
+  test('sem cor ou cor inválida usa o roxo da Accenture', () => {
+    expect(resolveBrandColor(undefined)).toBe('#A100FF');
+    expect(resolveBrandColor('red')).toBe('#A100FF');
+    expect(resolveBrandColor('#fff')).toBe('#A100FF');
   });
 });
 
@@ -93,6 +105,12 @@ describe('readPrefs / writePrefs', () => {
     const out = writePrefs(file, { lang: 'fr', theme: 'azul', outro: 1 });
     expect(out).toEqual({ lang: 'es', theme: 'dark' });
     expect(readPrefs(file)).toEqual({ lang: 'es', theme: 'dark' });
+  });
+
+  test('grava a cor da marca e ignora cor inválida', () => {
+    writePrefs(file, { lang: 'pt', brand: '#b4282e' });
+    expect(readPrefs(file)).toEqual({ lang: 'pt', brand: '#B4282E' });
+    expect(writePrefs(file, { brand: 'javascript:1' })).toEqual({ lang: 'pt', brand: '#B4282E' });
   });
 
   test('falha ao gravar não lança erro', () => {

@@ -30,6 +30,7 @@
 | 8 | Plano de Entrega | 2–3 | IT-04 | **concluído** |
 | 9 | Review Mensal | 4–5 | IT-02 | pendente |
 | 10 | Capacidade do Time | 4–5 | IT-03 | pendente |
+| 11 | Identidade Accenture + marca do cliente | 2–3 | IT-11 | **concluído** |
 
 **Total estimado:** 31–42 dias de desenvolvimento
 
@@ -271,3 +272,20 @@
   - Arquivos: `public/modules/teamCapacity.js`, `public/style.css`
 - [ ] **10.6** Painel lateral deslizante por membro — click na linha abre drawer com stats, work items e breakdown de atividades
   - Arquivos: `public/modules/teamCapacity.js`, `public/style.css`
+
+---
+
+## Fase 11 — Identidade Accenture e marca do cliente `IT-11`
+
+> Protótipo: `prototypes/prototype-it11-branding.html` (abrir direto do disco; troca Accenture/CNH/Vale e tema)  
+> Iniciado em: 2026-12-02  
+> Concluído em: 2026-12-02
+
+- [x] **11.1** Paleta Accenture padrão (tokens `--brand*`, neutros pretos/cinzas) e acentos fixos trocados pelos tokens
+  - Arquivos: `public/style.css`, `public/snmcp.css`, `views/onboarding.html`
+- [x] **11.2** Marca do cliente: catálogo (Accenture, CNH, Vale) + Personalizado; aba "Aparência" em Configurações com prévia ao vivo
+  - Arquivos: `utils/brandPresets.js`, `handlers/branding.js`, `public/modules/branding.js`, `public/brand.css`, `views/setup.html`
+- [x] **11.3** "Powered by Accenture" na sidebar, Configurações, Review Mensal, export HTML, onboarding e splash
+- [x] **11.4** Gráficos do Review e burndown partindo da cor da marca
+- [x] **11.5** Redesign do layout conforme o protótipo: cantos retos, título grande com "eyebrow" e `>`, item ativo da sidebar com barra da marca, KPIs numa faixa única, ações do card em faixa de botões, modal com sublinhado da marca
+  - Arquivos: `public/style.css`, `views/dashboard.html`, `views/sn-dashboard.html`

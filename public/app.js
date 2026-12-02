@@ -1,9 +1,11 @@
 import { initFilters, toggleDropdown, onCheckChange, clearFilter, applyFilter, toggleUS, initHealthBadges, openCardStat } from './modules/filters.js';
 import { setThresholds } from './modules/health.js';
-import { openHealthConfig, closeHealthConfig, saveHealthConfigModal } from './modules/healthConfig.js';
+import { openHealthConfig, closeHealthConfig, saveHealthConfigModal, restoreHealthConfigDefaults } from './modules/healthConfig.js';
+import { openSnHealthConfig, closeSnHealthConfig, saveSnHealthConfigModal, resetSnHealthConfig, renderSnHealthTooltips } from './modules/snHealthConfig.js';
 import { openIndicatorConfig, closeIndicatorConfig, saveIndicatorConfigModal } from './modules/healthIndicators.js';
 import { startTimer, doRefresh } from './modules/timer.js';
 import { setTheme, toggleTheme } from './modules/theme.js';
+import { initBranding } from './modules/branding.js';
 import { openDetails, closeDetails, closeDetailsBtn, toggleMaximize, loadDetailData, _detailState, openDetailStat } from './modules/detail.js';
 import { openDaily, openDailyForProject, closeDaily, toggleDailyMaximize, dailyPrev, dailyNext, handleDailyKey, openDailyForSprint, filterDailyItems, openDailyStat, refreshDaily } from './modules/daily.js';
 import { closeItemsModal, closeItemsModalOverlay, toggleItemsFilter, clearItemsFilter, toggleItemsModalMax, toggleItemsFilterDropdown } from './modules/itemsModal.js';
@@ -213,6 +215,14 @@ window.snConfigSaveProject   = snConfigSaveProject;
 window.snConfigSetInstance   = snConfigSetInstance;
 window.snConfigSetMode       = snConfigSetMode;
 window.openHealthConfig      = openHealthConfig;
+window.restoreHealthConfigDefaults = restoreHealthConfigDefaults;
+window.openSnHealthConfig    = openSnHealthConfig;
+window.closeSnHealthConfig   = closeSnHealthConfig;
+window.saveSnHealthConfigModal = saveSnHealthConfigModal;
+window.resetSnHealthConfig   = resetSnHealthConfig;
+window.renderSnHealthTooltips = renderSnHealthTooltips;
+// Engrenagem da barra: critérios da visão que está na tela (Azure ou Service Now)
+window.openActiveHealthConfig = () => (_isSnActive() ? openSnHealthConfig() : openHealthConfig());
 window.closeHealthConfig     = closeHealthConfig;
 window.saveHealthConfigModal = saveHealthConfigModal;
 window.openIndicatorConfig       = openIndicatorConfig;
@@ -238,6 +248,10 @@ window.reapplyHealthFilter = function() {
       const hbar = card.querySelector('.health-hbar');
       card.style.display = (hbar && hbar.classList.contains(_activeHealthFilter)) ? '' : 'none';
     }
+  });
+  // Service Now: visão SN-only (#content) e visão do botão AZ/SN (#sn-view)
+  document.querySelectorAll('#content .sn-inc-card[data-health], #sn-view .sn-inc-card[data-health]').forEach(card => {
+    card.style.display = (_activeHealthFilter === 'all' || card.dataset.health === _activeHealthFilter) ? '' : 'none';
   });
 };
 
@@ -316,23 +330,30 @@ function _isSNContent() {
   return c && c.classList.contains('sn-content');
 }
 
+// Visão ativa no dashboard do Azure: botão AZ/SN em SN mostra os cards do Service Now
+function _isSnActive() {
+  return _isSNContent() || localStorage.getItem('dashSource') === 'sn';
+}
+
+// Ícone do botão grade/lista segue a visão que está na tela
+window.syncViewIcons = function() {
+  const mode = _isSnActive() ? (localStorage.getItem('snView') || 'grid') : (localStorage.getItem('dashView') || 'grid');
+  const iconGrid = document.getElementById('iconViewGrid');
+  const iconList = document.getElementById('iconViewList');
+  if (iconGrid) iconGrid.style.display = mode === 'list' ? 'none' : '';
+  if (iconList) iconList.style.display = mode === 'list' ? '' : 'none';
+};
+
 function _applyView(mode) {
   const content = document.getElementById('content');
   if (!content || _isSNContent()) return; // skip for SN dashboard
-  const iconGrid = document.getElementById('iconViewGrid');
-  const iconList = document.getElementById('iconViewList');
-  if (mode === 'list') {
-    content.className = content.className.replace('cards-grid', 'cards-list');
-    if (iconGrid) iconGrid.style.display = 'none';
-    if (iconList) iconList.style.display = '';
-  } else {
-    content.className = content.className.replace('cards-list', 'cards-grid');
-    if (iconGrid) iconGrid.style.display = '';
-    if (iconList) iconList.style.display = 'none';
-  }
+  if (mode === 'list') content.className = content.className.replace('cards-grid', 'cards-list');
+  else                 content.className = content.className.replace('cards-list', 'cards-grid');
+  window.syncViewIcons();
 }
 
 window.toggleView = function() {
+  if (_isSnActive()) return window.toggleSnView();
   const content = document.getElementById('content');
   if (!content) return;
   const isGrid = content.classList.contains('cards-grid');
@@ -342,27 +363,16 @@ window.toggleView = function() {
 };
 
 // ── SN view toggle (grid / list) ─────────────────────────────────────────────
+// A classe fica no contêiner (#content na visão SN-only, #sn-view no botão AZ/SN), que não é
+// recriado quando os cards recarregam — a escolha sobrevive ao refresh
 function _applySnView(mode) {
-  const content = document.getElementById('content');
-  if (!content || !_isSNContent()) return;
-  const iconGrid = document.getElementById('iconViewGrid');
-  const iconList = document.getElementById('iconViewList');
-  if (mode === 'list') {
-    content.classList.add('sn-view-list');
-    if (iconGrid) iconGrid.style.display = 'none';
-    if (iconList) iconList.style.display = '';
-  } else {
-    content.classList.remove('sn-view-list');
-    if (iconGrid) iconGrid.style.display = '';
-    if (iconList) iconList.style.display = 'none';
-  }
+  const targets = [document.getElementById('sn-view'), _isSNContent() ? document.getElementById('content') : null];
+  targets.forEach(el => el?.classList.toggle('sn-view-list', mode === 'list'));
+  window.syncViewIcons();
 }
 
 window.toggleSnView = function() {
-  const content = document.getElementById('content');
-  if (!content) return;
-  const isList = content.classList.contains('sn-view-list');
-  const next = isList ? 'grid' : 'list';
+  const next = (localStorage.getItem('snView') || 'grid') === 'list' ? 'grid' : 'list';
   localStorage.setItem('snView', next);
   _applySnView(next);
 };
@@ -396,6 +406,8 @@ window.toggleSidebar = function() {
 // Inicialização
 initUpdater();
 setTheme(localStorage.getItem('theme') || 'dark');
+initBranding();
+renderSnHealthTooltips();
 if (localStorage.getItem('sidebarCollapsed')) document.body.classList.add('sidebar-collapsed');
 await initI18n();
 applyTranslations();

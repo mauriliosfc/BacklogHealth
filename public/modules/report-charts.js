@@ -2,11 +2,14 @@
 import { S } from './report-state.js';
 import { t } from './i18n.js';
 
+// Paleta das séries: começa pela cor da marca ativa (tokens de public/style.css)
+const SERIES_COLORS = ['var(--brand)', '#10b981', '#f59e0b', '#ef4444', 'var(--brand-lt)', '#06b6d4', '#ec4899', '#84cc16'];
+
 const _PRB_STATES = {
   '101': { label: 'New',                 color: '#0d9488' },
   '102': { label: 'Assess',              color: '#f97316' },
   '103': { label: 'Root Cause Analysis', color: '#eab308' },
-  '104': { label: 'Fix in Progress',     color: '#3b82f6' },
+  '104': { label: 'Fix in Progress',     color: 'var(--brand)' },
   '106': { label: 'Resolved',            color: '#8b5cf6' },
   '107': { label: 'Closed',              color: '#374151' },
 };
@@ -196,7 +199,7 @@ export function _renderTypeDonut(byType, metricLabel, onClick) {
   const total = byType.reduce((s, t) => s + t.count, 0);
   if (!total) return `<div class="report-empty-hint">${emptyHint}</div>`;
 
-  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
+  const COLORS = SERIES_COLORS;
   const r = 62, cx = 80, cy = 78;
   const circ = 2 * Math.PI * r;
 
@@ -240,7 +243,7 @@ export function _renderTypeDonut(byType, metricLabel, onClick) {
 export function _donutChart(items, centerLabel, onClick) {
   const total = items.reduce((s, i) => s + i.count, 0);
   if (!total) return `<div class="report-empty-hint">${t('rpt_chart_no_data')}</div>`;
-  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
+  const COLORS = SERIES_COLORS;
   const r = 62, cx = 80, cy = 78;
   const circ = 2 * Math.PI * r;
   let segs = '', accumulated = 0;
@@ -284,7 +287,7 @@ export function _renderTypeBar(byType, barColor, metricLabel, size, onClick) {
   const total = byType.reduce((s, t) => s + t.count, 0);
   if (!total) return `<div class="report-empty-hint">${emptyHint}</div>`;
 
-  const COLORS  = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
+  const COLORS  = SERIES_COLORS;
   const maxVal  = Math.max(...byType.map(t => t.count), 1);
   const barH    = 28;
   const gap     = 10;
@@ -337,7 +340,7 @@ export function _renderTypeBarVertical(byType, barColor, metricLabel, size, onCl
   const total = byType.reduce((s, t) => s + t.count, 0);
   if (!total) return `<div class="report-empty-hint">${emptyHint}</div>`;
 
-  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
+  const COLORS = SERIES_COLORS;
   const W = size === 'lg' ? 800 : size === 'md' ? 480 : 400;
   const padT = 20, padB = 56, padL = 36, padR = 16;
   const maxVal = Math.max(...byType.map(t => t.count), 1);
@@ -790,7 +793,7 @@ export function _renderIncidentLocationChart(byLocationMonthly, monthly, months)
     return `<div class="report-empty-hint">${t('rpt_chart_no_location')}</div>`;
   }
 
-  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16'];
+  const COLORS = SERIES_COLORS;
   const TOP    = 8;
 
   // Top locations by total in the visible window

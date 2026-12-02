@@ -1,4 +1,4 @@
-// Preferências da janela de carregamento (idioma e tema), lidas antes do servidor subir.
+// Preferências da janela de carregamento (idioma, tema e cor da marca), lidas antes do servidor subir.
 // O idioma e o tema do app ficam no localStorage do renderer; o renderer os avisa por IPC
 // e o processo principal grava aqui para a próxima abertura. Sem require('electron'): testável.
 const fs   = require('fs');
@@ -13,6 +13,13 @@ function resolveLang(saved, osLocale) {
   if (LANGS.includes(saved)) return saved;
   const prefix = String(osLocale || '').toLowerCase().split(/[-_]/)[0];
   return LANGS.includes(prefix) ? prefix : 'en';
+}
+
+// Cor da marca ativa (#RRGGBB) — padrão Accenture
+const DEFAULT_BRAND_COLOR = '#A100FF';
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+function resolveBrandColor(saved) {
+  return HEX_RE.test(saved || '') ? saved.toUpperCase() : DEFAULT_BRAND_COLOR;
 }
 
 function resolveTheme(saved, osDark) {
@@ -45,6 +52,7 @@ function writePrefs(file, patch) {
   const next = { ...readPrefs(file) };
   if (LANGS.includes(patch?.lang)) next.lang = patch.lang;
   if (patch?.theme === 'dark' || patch?.theme === 'light') next.theme = patch.theme;
+  if (HEX_RE.test(patch?.brand || '')) next.brand = patch.brand.toUpperCase();
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(next));
@@ -52,4 +60,4 @@ function writePrefs(file, patch) {
   return next;
 }
 
-module.exports = { LANGS, resolveLang, resolveTheme, splashText, readPrefs, writePrefs };
+module.exports = { LANGS, DEFAULT_BRAND_COLOR, resolveLang, resolveTheme, resolveBrandColor, splashText, readPrefs, writePrefs };

@@ -1,5 +1,6 @@
 import { applyOrder } from './cardOrder.js';
 import { applyAliases } from './alias.js';
+import { applyTranslations } from './i18n.js';
 
 let _snLoaded = false;
 
@@ -8,6 +9,9 @@ function _setSnHtml(snView, html) {
   snView.innerHTML = html;
   applyOrder('sn-view');
   applyAliases();
+  applyTranslations(snView);
+  window.renderSnHealthTooltips?.(snView);
+  window.reapplyHealthFilter?.();
 }
 
 export function toggleSource(src) {
@@ -18,15 +22,15 @@ export function toggleSource(src) {
   const dpView   = document.getElementById('dp-view');
   const isAz     = src === 'az';
 
+  // A barra (filtro de saúde, critérios e grade/lista) é a mesma nas duas visões
+  toolbar?.style.removeProperty('display');
   if (isAz) {
     snView?.style.setProperty('display', 'none');
     content?.style.removeProperty('display');
-    toolbar?.style.removeProperty('display');
   } else {
     tcView?.style.setProperty('display', 'none');
     dpView?.style.setProperty('display', 'none');
     content?.style.setProperty('display', 'none');
-    toolbar?.style.setProperty('display', 'none');
     if (snView) {
       snView.style.display = '';
       if (!_snLoaded) {
@@ -47,6 +51,7 @@ export function toggleSource(src) {
     b.classList.toggle('active', b.dataset.source === src)
   );
   localStorage.setItem('dashSource', src);
+  window.syncViewIcons?.();
 }
 
 export async function refreshSnView() {

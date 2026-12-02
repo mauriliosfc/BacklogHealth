@@ -4,6 +4,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Tema
   themeChanged: (theme) => ipcRenderer.send('theme-changed', theme),
 
+  // Marca ativa (cor da janela de carregamento da próxima abertura)
+  brandingChanged: (b) => ipcRenderer.send('branding-changed', b),
+
   // Idioma (para a janela de carregamento da próxima abertura)
   localeChanged: (lang) => ipcRenderer.send('locale-changed', lang),
 

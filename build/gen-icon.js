@@ -7,9 +7,9 @@ const path = require('path');
 const zlib = require('zlib');
 
 // ── Paleta ────────────────────────────────────────────────────────────────────
-const BG   = [15,  23,  42 ]; // #0f172a
-const LINE = [129, 140, 248]; // #818cf8
-const DOT  = [199, 210, 254]; // #c7d2fe
+const BG   = [161, 0,   255]; // #A100FF (Accenture Core Purple)
+const LINE = [255, 255, 255]; // #ffffff
+const DOT  = [220, 175, 255]; // #DCAFFF
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function distToSeg(px, py, x0, y0, x1, y1) {

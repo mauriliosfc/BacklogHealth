@@ -253,3 +253,19 @@ describe('getAppMode', () => {
     expect(getAppMode()).toBe('azure');
   });
 });
+
+// ── branding ──────────────────────────────────────────────────────────────────
+
+describe('getBrandingCfg / saveBrandingConfig', () => {
+  const { getBrandingCfg, saveBrandingConfig } = require('../../config');
+
+  test('grava a marca sem perder os outros campos do config', () => {
+    fs.readFileSync.mockReturnValueOnce(JSON.stringify({ org: 'o', pat: 'p', projects: [], ai: { model: 'm' } }));
+    loadConfig();
+    saveBrandingConfig({ preset: 'vale' });
+    const written = JSON.parse(fs.writeFileSync.mock.calls[fs.writeFileSync.mock.calls.length - 1][1]);
+    expect(written.branding).toEqual({ preset: 'vale' });
+    expect(written.ai).toEqual({ model: 'm' });
+    expect(getBrandingCfg()).toEqual({ preset: 'vale' });
+  });
+});

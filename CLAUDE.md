@@ -46,6 +46,7 @@ dash_azure_gestao_pessoal/
 │   ├── report.js          ← getReportConfig, saveReportConfig, getReport, getIncidents
 │   ├── sn.js              ← getSnCfg, saveSnCfg, testSn, listSnInstances, removeSnInstance (por instanceId)
 │   ├── feedback.js        ← submitFeedback
+│   ├── branding.js        ← getBranding, getBrandPresets, saveBranding (marca do cliente)
 │   └── snMcp.js           ← getMcpStatus, connectMcp, warmupMcp, disconnectMcp (modo SSO)
 ├── utils/
 │   ├── paths.js           ← DATA_DIR, CONFIG_PATH, CACHE_DIR (prioridade: ELECTRON_DATA_DIR → pkg → __dirname)
@@ -53,10 +54,13 @@ dash_azure_gestao_pessoal/
 │   ├── workItemProfile.js ← getWorkItemProfile, readEstimate, statesOr (perfil do tipo de item principal)
 │   ├── orgs.js            ← orgIdFor, getDisplayName, assignProjectKeys (funções puras de organização)
 │   ├── snInstances.js     ← normalizeSnInstances, snIdFor, uniqueSnId, snPublic (funções puras de instâncias SN)
+│   ├── brandPresets.js    ← BRAND_PRESETS (Accenture, CNH, Vale), resolveBranding, contrastText, validateLogoDataUrl
 │   ├── paginate.js        ← paginatedItems (lotes de 200)
 │   └── iterMap.js         ← fetchIterMap (classificationnodes + fallback team)
 ├── public/
-│   ├── style.css          ← todo o CSS (dark/light, Electron, scrollbar, zero duplicatas)
+│   ├── style.css          ← todo o CSS (dark/light, Electron, scrollbar, zero duplicatas); tokens --brand* no topo
+│   ├── brand.css          ← logo do cliente, "Powered by Accenture", aba Aparência (carregado também pelo onboarding)
+│   ├── brand/             ← logos dos presets (accenture[-dark].svg, cnh[-white].png, vale.png)
 │   ├── app.js             ← entry point ES Module: importa módulos, expõe window globals
 │   ├── i18n/              ← pt.json, en.json (padrão), es.json
 │   └── modules/
@@ -79,6 +83,7 @@ dash_azure_gestao_pessoal/
 │       ├── deliveryPlan.js← openDeliveryPlan (view, não modal — mesmo padrão do teamCapacity)
 │       ├── updater.js     ← initUpdater, updDownload, updInstall, updDismiss (banner de update)
 │       ├── theme.js       ← setTheme, toggleTheme (notifica Electron via electronAPI.themeChanged)
+│       ├── branding.js    ← initBranding, applyBranding, poweredByHTML, brandingForExport
 │       ├── timer.js       ← startTimer, doRefresh
 │       └── i18n.js        ← initI18n, t(), setLocale, applyTranslations
 ├── views/
@@ -202,6 +207,44 @@ O listener global de `filters.js` exclui `.items-filter-select` do fechamento au
 - Rotas aceitam `instanceId`: `/api/sn-config`, `/api/sn-test`, `/api/sn-groups`, `/api/prb-fields`, `/api/sn-mcp/*` (`status?all=1`); `GET /api/sn-instances` (sem senha), `POST /api/sn-instances/remove`
 - `saveSnCfg` com `instanceId: 'new'` acrescenta; sem `instanceId` edita a principal
 
+### Marca (identidade visual)
+
+Padrão Accenture; marca do cliente **global** em `config.branding`, escolhida na aba Aparência de Configurações.
+- Catálogo em `utils/brandPresets.js`. **Novo cliente** = entrada em `BRAND_PRESETS` (`primary`, `secondary`, `logo`, `logoDark?`) + arquivo em `public/brand/`
+- CSS: só `--brand`, `--brand-2`, `--brand-on` vêm da marca; o resto deriva com `color-mix`. `--c-blue*` aponta para os tokens da marca. Fundo com a cor da marca = `var(--brand)` + `color: var(--brand-on)` (nunca `--c-blue`, que no escuro é a versão clara para texto). **Não** fixar cor de acento
+- Aplicada no cliente (`public/modules/branding.js`) — o HTML do dashboard é cacheado. Toda view tem o script inline no `<head>` que lê `localStorage.branding` (sem piscar)
+- Logo: `<div class="brand-logo-box"><img data-brand-logo></div>`. Assinatura: `<div class="powered-by" data-powered-by></div>` — **sempre presente**, roxo Accenture fixo (`--acn-purple`)
+- Rotas: `GET /api/branding`, `GET /api/branding/presets`, `POST /api/branding`
+- Cores de saúde (verde/amarelo/vermelho) **não** seguem a marca
+- Ícone do app nas telas = SVG inline `<svg class="app-icon">` (segue a marca); não voltar a usar `<img src="/icons/icon.svg">`. O `.ico` do Windows é fixo no roxo
+
+### Saúde do Service Now (critérios configuráveis)
+
+- Regra pura em `utils/snHealth.js` (`DEFAULT_SN_HEALTH`, `resolveSnHealth`, `calcSnHealth`): P1, P2, envelhecidos (N dias), sem responsável, sem atualização (N dias), SLA vencido e volume aberto — cada um com Atenção/Crítico (`valor >= limite`), pode ser desligado; **o pior critério vence**
+- Config em `cfg.snHealth = { defaults, groups: { <nome do grupo>: {...} } }` — por grupo, por cima do padrão; rotas `GET/POST /api/sn-health-config` (`handlers/snHealthConfig.js`)
+- Tela: `public/modules/snHealthConfig.js`; engrenagem da barra abre os critérios da visão ativa (`openActiveHealthConfig`), menu "..." do card abre só o grupo
+- SLA vencido: uma consulta `task_sla` por instância, **cruzada com os abertos do grupo** (Resolvido segue `active=true` no Service Now); só roda se algum grupo usa o critério
+- Card: `data-health` (lido pelo filtro de saúde) + pílula com `data-health-reasons` (tooltip montado no front com `t()`)
+
+### Botões — padrão
+
+Toda nova classe de botão segue um destes papéis (valores exatos em `public/style.css`; ex.: `.btn-theme`, `.su-btn-ghost`, `.su-save-btn`):
+
+| Papel | Uso | Caixa | Cores |
+|---|---|---|---|
+| **Ícone** | ações de barra e cabeçalho de modal (tema, atualizar, maximizar, fechar, config) | 34×34, `padding: 0` | `--bg-card`, borda `--bg-border`, ícone `--text-muted`; hover `--bg-el` / `--text-1` / borda `--bg-el2` |
+| **Secundário** | ação com texto que não é a principal (IA, Exportar, Testar conexão, Voltar, Cancelar) | altura 34, `padding: 0 14px`, 12px 600 | igual ao Ícone |
+| **Primário** | a ação principal da tela/modal (Salvar, Aplicar, Enviar) — no máximo um por área | altura 34, `padding: 0 18px`, 13px 600 | `background: var(--brand)`, `color: var(--brand-on)`; hover `filter: brightness(1.08)` |
+| **Perigo** | confirmação destrutiva (Remover, Desconectar) | como o Primário | `--c-red` com texto branco |
+| **Grupo segmentado** | escolha exclusiva (AZ/SN, idioma) | caixa única 34px, opções coladas com divisória de 1px | ativa: `--brand-soft` + `--brand-text` + traço inferior de 2px `--brand` |
+| **Seletor** (`<select>`) na barra | mês, projeto | altura 34, `padding: 0 10px` | igual ao Ícone, texto `--text-1` |
+
+- **Cantos:** `border-radius: 2px` em todo botão; nada de 6–10px nem pílula (exceto avatar/indicador redondo e o `.su-toggle`)
+- **Ícones:** SVG de traço (`stroke="currentColor"`, 16px); **nunca** emoji ou caractere (☀️, ↻, ⏳) como ícone de botão
+- **Carregando:** desabilitar o botão — o CSS gira o ícone (`.modal-refresh:disabled svg`); não trocar o conteúdo por outro caractere
+- Botões pequenos dentro de linhas/cards (ex.: `.btn-rename`, `.report-field-remove-btn`) mantêm o tamanho compacto, mas com canto de 2px e as mesmas cores
+- Copilot mantém o gradiente próprio (`.btn-copilot`, `.copilot-send-btn`) como identidade da IA
+
 ### renderTemplate — cuidado com `{{...}}` em JS
 
 `renderTemplate` troca **qualquer** `{{palavra}}` do template (tokens desconhecidos viram vazio), inclusive dentro de `<script>`. Em JS dos templates, não escrever chaves duplas literais (ex.: interpolação de reserva do `_tr` usa `new RegExp('\\{\\{' + k ...)`).
@@ -270,7 +313,7 @@ npm run test:coverage   # exibe cobertura por arquivo
 - Mensagens de teste em português
 - Framework: Jest (`jest.config.js` na raiz, `clearMocks: true`)
 
-### Estado atual: 848 testes, 46 suites, todos passando
+### Estado atual: 915 testes, 50 suites, todos passando
 
 | Arquivo | Cobertura |
 |---|---|
@@ -337,6 +380,13 @@ npm run test:coverage   # exibe cobertura por arquivo
 | 206 | SSO com gerenciador por instância (`createSnMcpRegistry`) | Nunca voltar ao singleton: uma instância derrubava a sessão da outra |
 | 208 | Dashboard do SN com os grupos de todas as instâncias; card identificado pelo nome do grupo | Não trocar o identificador: apelidos, cache e `snGroupConfigs` usam o nome |
 | 210 | Grupos em SSO sem sessão: `needsLogin`, sem consultar | Consultar abria a janela de login só por abrir Configurações |
+| 213 | Tokens `--brand*` + `color-mix`; `--c-blue*` aponta para a marca | Cliente novo só precisa da cor primária — nunca fixar cor de acento |
+| 215 | Marca aplicada no cliente + `localStorage.branding` no `<head>` | `state.html` é cacheado; não levar a marca para tokens do template |
+| 216 | "Powered by Accenture" fixo em todas as telas | Não pode sumir nem seguir a cor do cliente |
+| 219 | Layout IT-11: cantos retos, barra da marca no item ativo; cabeçalho do dashboard com o logo do cliente (`.page-brand`) e a sidebar só com o Backlog Health | Novos componentes seguem o mesmo padrão (sem cantos arredondados grandes); não repetir o logo do cliente na sidebar |
+| 221 | Padrão de botões (Ícone, Secundário, Primário, Perigo, Grupo, Seletor) — seção "Botões — padrão" | Toda classe nova de botão usa um desses papéis; ícone em SVG, nunca emoji |
+| 223 | Visões Azure e Service Now com os mesmos indicadores, filtro de saúde, grade/lista e reordenação | Recurso novo de card numa visão precisa existir na outra; saúde do card SN em `data-health` (o filtro lê esse atributo) |
+| 224 | Saúde do SN configurável por grupo (`utils/snHealth.js`, `cfg.snHealth`) | SLA vencido sempre cruzado com os abertos do grupo; não voltar à regra fixa P1/P2 |
 
 ---
 
