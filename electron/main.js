@@ -1,6 +1,6 @@
 const { app, BrowserWindow, shell, dialog, Menu, nativeTheme, ipcMain } = require('electron');
 const { checkForUpdates, downloadUpdate, launchAndQuit } = require('./updater');
-const { resolveLang, resolveTheme, splashText, readPrefs, writePrefs } = require('./splashPrefs');
+const { resolveLang, resolveTheme, resolveBrandColor, splashText, readPrefs, writePrefs } = require('./splashPrefs');
 const path = require('path');
 const net  = require('net');
 
@@ -21,8 +21,8 @@ Menu.setApplicationMenu(null);
 
 function _titleBarColors() {
   return nativeTheme.shouldUseDarkColors
-    ? { color: '#0f172a', symbolColor: '#94a3b8' }
-    : { color: '#ffffff', symbolColor: '#475569' };
+    ? { color: '#15151b', symbolColor: '#a1a1ac' }
+    : { color: '#ffffff', symbolColor: '#52525c' };
 }
 
 // Em produção (app empacotado) usa userData isolado por usuário.
@@ -43,6 +43,7 @@ function createSplash() {
   const prefs = readPrefs(SPLASH_PREFS);
   const lang  = resolveLang(prefs.lang, app.getLocale());
   const theme = resolveTheme(prefs.theme, nativeTheme.shouldUseDarkColors);
+  const brand = resolveBrandColor(prefs.brand);
 
   const win = new BrowserWindow({
     width:  440,
@@ -57,12 +58,12 @@ function createSplash() {
     show:   true,
     title:  'Backlog Health',
     icon:   ICON_PATH,
-    backgroundColor: theme === 'dark' ? '#0f172a' : '#ffffff',
+    backgroundColor: theme === 'dark' ? '#15151b' : '#ffffff',
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });
   win.setProgressBar(2); // > 1 = indeterminado no ícone da barra de tarefas (nativo, aparece antes do HTML)
   win.on('closed', () => { if (splashWin === win) splashWin = null; });
-  win.loadFile(path.join(__dirname, 'splash.html'), { query: { theme, text: splashText(lang) } }).catch(() => {});
+  win.loadFile(path.join(__dirname, 'splash.html'), { query: { theme, brand, text: splashText(lang) } }).catch(() => {});
   return win;
 }
 
@@ -229,10 +230,15 @@ ipcMain.on('theme-changed', (e, theme) => {
   const win = BrowserWindow.fromWebContents(e.sender);
   if (!win || win.isDestroyed()) return;
   const c = theme === 'dark'
-    ? { color: '#0f172a', symbolColor: '#94a3b8' }
-    : { color: '#ffffff', symbolColor: '#475569' };
+    ? { color: '#15151b', symbolColor: '#a1a1ac' }
+    : { color: '#ffffff', symbolColor: '#52525c' };
   win.setTitleBarOverlay(c);
   win.setBackgroundColor(c.color);
+});
+
+// Configurações avisam a marca salva; a janela de carregamento usa a cor na próxima abertura
+ipcMain.on('branding-changed', (_e, b) => {
+  writePrefs(SPLASH_PREFS, { brand: b?.primary });
 });
 
 // Renderer avisa o idioma ativo; a janela de carregamento usa na próxima abertura

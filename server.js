@@ -17,6 +17,8 @@ const snMcpH    = require('./handlers/snMcp');
 const feedbackH    = require('./handlers/feedback');
 const healthCfgH   = require('./handlers/healthConfig');
 const indicatorCfgH = require('./handlers/indicatorConfig');
+const brandingH     = require('./handlers/branding');
+const snHealthCfgH  = require('./handlers/snHealthConfig');
 
 const PUBLIC_DIR = nodePath.join(__dirname, 'public');
 
@@ -82,12 +84,25 @@ async function main() {
     if (staticSafe && fs.existsSync(staticPath) && fs.statSync(staticPath).isFile()) {
       const ext       = nodePath.extname(staticPath);
       const mimeTypes = { '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+      const binTypes  = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon' };
       const noCache   = ext === '.js' || ext === '.css';
-      const headers   = { 'Content-Type': (mimeTypes[ext] || 'text/plain') + '; charset=utf-8' };
+      const headers   = { 'Content-Type': binTypes[ext] || ((mimeTypes[ext] || 'text/plain') + '; charset=utf-8') };
       if (noCache) headers['Cache-Control'] = 'no-store';
       res.writeHead(200, headers);
       res.end(fs.readFileSync(staticPath));
       return;
+    }
+
+    // ── Marca (identidade visual) — funciona antes do setup ───────────────
+    if (req.method === 'GET' && url === '/api/branding') {
+      return json(res, () => brandingH.getBranding());
+    }
+    if (req.method === 'GET' && url === '/api/branding/presets') {
+      return json(res, () => brandingH.getBrandPresets());
+    }
+    if (req.method === 'POST' && url === '/api/branding') {
+      const body = await readBody(req);
+      return json(res, () => brandingH.saveBranding(JSON.parse(body || '{}')));
     }
 
     // ── GET /api/projects ─────────────────────────────────────────────────
@@ -254,6 +269,18 @@ async function main() {
       if (req.method === 'POST') {
         const body = await readBody(req);
         return json(res, () => healthCfgH.saveHealthConfig(JSON.parse(body || '{}')));
+      }
+    }
+
+    // ── GET/POST /api/sn-health-config — critérios de saúde do Service Now ─────
+    if (url === '/api/sn-health-config' || url.startsWith('/api/sn-health-config?')) {
+      if (req.method === 'GET') {
+        const qp = new URLSearchParams(url.split('?')[1] || '');
+        return json(res, () => snHealthCfgH.getSnHealthConfig({ group: qp.get('group') || '' }));
+      }
+      if (req.method === 'POST') {
+        const body = await readBody(req);
+        return json(res, () => snHealthCfgH.saveSnHealthConfig(JSON.parse(body || '{}')));
       }
     }
 

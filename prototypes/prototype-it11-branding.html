@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT-11 — Identidade Accenture + marca do cliente · Backlog Health</title>
+<!-- Abrir direto do disco: logos vêm de ../public/brand/ -->
+<style>
+:root {
+  --brand:#A100FF; --brand-2:#7500C0; --brand-on:#fff; --acn-purple:#A100FF;
+  --bg-page:#0b0b0f; --bg-card:#15151b; --bg-border:#26262f; --bg-el:#1f1f27; --bg-el2:#34343e;
+  --text-1:#f4f4f6; --text-2:#e4e4e9; --text-muted:#a1a1ac; --text-faint:#75757f;
+  --brand-text:color-mix(in srgb,var(--brand) 60%,#fff);
+  --brand-soft:color-mix(in srgb,var(--brand) 16%,var(--bg-card));
+  --brand-bd:color-mix(in srgb,var(--brand) 50%,var(--bg-card));
+  --c-green:#22c55e; --c-green-bg:#0f2a19; --c-yellow:#f59e0b; --c-yellow-bg:#2d1f06; --c-red:#ef4444; --c-red-bg:#2c0d0d;
+  --shadow:0 10px 40px rgba(0,0,0,.5);
+  --font:'Segoe UI',Arial,system-ui,sans-serif;
+}
+[data-theme="light"] {
+  --bg-page:#f4f4f6; --bg-card:#fff; --bg-border:#e4e4ea; --bg-el:#f9f9fb; --bg-el2:#e4e4ea;
+  --text-1:#0b0b0f; --text-2:#1d1d23; --text-muted:#52525c; --text-faint:#6e6e78;
+  --brand-text:color-mix(in srgb,var(--brand) 88%,#000);
+  --brand-soft:color-mix(in srgb,var(--brand) 9%,#fff);
+  --brand-bd:color-mix(in srgb,var(--brand) 40%,#fff);
+  --c-green:#16a34a; --c-green-bg:#e9f8ef; --c-yellow:#d97706; --c-yellow-bg:#fdf3e1; --c-red:#dc2626; --c-red-bg:#fdecec;
+  --shadow:0 10px 40px rgba(0,0,0,.08);
+}
+[data-brand="cnh"]  { --brand:#B4282E; --brand-2:#1E1E1D; }
+[data-brand="vale"] { --brand:#007E7A; --brand-2:#ECB11F; }
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg-page);color:var(--text-1);min-height:100vh;display:flex;transition:background .2s,color .2s}
+
+/* ── Barra de controle do protótipo ── */
+.proto-bar{position:fixed;top:12px;right:16px;z-index:999;display:flex;gap:6px;padding:6px;background:var(--bg-card);border:1px solid var(--bg-border);box-shadow:var(--shadow)}
+.proto-bar button{font:600 11px var(--font);padding:6px 10px;border:1px solid var(--bg-border);background:transparent;color:var(--text-muted);cursor:pointer}
+.proto-bar button.on{background:var(--brand);color:var(--brand-on);border-color:var(--brand)}
+
+/* ── Sidebar ── */
+.side{width:232px;flex-shrink:0;background:var(--bg-card);border-right:1px solid var(--bg-border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side-head{padding:22px 20px 18px;border-bottom:1px solid var(--bg-border);display:flex;flex-direction:column;gap:14px}
+.client-logo{height:26px;display:flex;align-items:center}
+.client-logo img{height:100%;max-width:150px;object-fit:contain;object-position:left}
+.client-logo.plate{background:#fff;padding:4px 8px;height:34px;align-self:flex-start}
+.app-id{display:flex;align-items:center;gap:10px}
+.app-icon{width:30px;height:30px;background:var(--acn-purple);display:flex;align-items:center;justify-content:center}
+.app-name{font-size:14px;font-weight:700;letter-spacing:-.1px}
+.app-sub{font-size:9px;letter-spacing:1.4px;color:var(--text-faint);text-transform:uppercase;margin-top:2px}
+.nav{padding:14px 0;display:flex;flex-direction:column;flex:1}
+.nav-sec{font-size:9px;font-weight:700;letter-spacing:1.4px;color:var(--text-faint);text-transform:uppercase;padding:14px 20px 6px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 20px;font-size:13px;color:var(--text-muted);text-decoration:none;border-left:3px solid transparent;transition:all .15s}
+.nav a:hover{color:var(--text-1);background:var(--bg-el)}
+.nav a.active{color:var(--text-1);font-weight:600;border-left-color:var(--brand);background:var(--brand-soft)}
+.nav a.active svg{color:var(--brand-text)}
+.side-foot{border-top:1px solid var(--bg-border);padding:12px 20px 16px;display:flex;flex-direction:column;gap:12px}
+.side-foot a{font-size:12px;color:var(--text-faint);text-decoration:none}
+.pb{display:flex;align-items:center;gap:7px;color:var(--text-1)}
+.pb span{font-size:10px;color:var(--text-faint);letter-spacing:.4px}
+.pb svg{height:13px;width:auto}
+
+/* ── Conteúdo ── */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:flex-end;justify-content:space-between;padding:28px 36px 20px;border-bottom:1px solid var(--bg-border);background:var(--bg-card)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand-text);display:flex;align-items:center;gap:6px}
+.eyebrow::before{content:'>';font-weight:800}
+h1{font-size:30px;font-weight:800;letter-spacing:-.8px;margin-top:6px}
+.top-meta{font-size:12px;color:var(--text-faint);margin-top:4px}
+.top-actions{display:flex;gap:8px}
+.btn{font:600 13px var(--font);padding:10px 18px;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--brand);color:var(--brand-on)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-ghost{background:transparent;color:var(--text-1);border-color:var(--bg-border)}
+.btn-ghost:hover{border-color:var(--brand-bd)}
+.content{padding:28px 36px 60px;display:flex;flex-direction:column;gap:28px}
+
+.filters{display:flex;gap:6px;align-items:center}
+.chip{font-size:12px;padding:6px 14px;border:1px solid var(--bg-border);color:var(--text-muted);cursor:pointer;background:var(--bg-card)}
+.chip.on{border-color:var(--brand);color:var(--brand-text);background:var(--brand-soft);font-weight:600}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--bg-border);background:var(--bg-card)}
+.kpi{padding:20px 22px;border-right:1px solid var(--bg-border);position:relative}
+.kpi:last-child{border-right:none}
+.kpi:first-child::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--brand)}
+.kpi-lbl{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--text-faint);text-transform:uppercase}
+.kpi-val{font-size:38px;font-weight:800;letter-spacing:-1.5px;margin-top:8px;line-height:1}
+.kpi-sub{font-size:12px;color:var(--text-muted);margin-top:6px}
+.kpi-val.red{color:var(--c-red)}
+
+.sec-title{display:flex;align-items:baseline;justify-content:space-between}
+.sec-title h2{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.sec-title a{font-size:12px;color:var(--brand-text);text-decoration:none;font-weight:600}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px}
+.card{background:var(--bg-card);border:1px solid var(--bg-border);display:flex;flex-direction:column;transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--brand-bd)}
+.card-strip{height:3px}
+.card-strip.red{background:var(--c-red)} .card-strip.green{background:var(--c-green)}
+.card-head{display:flex;justify-content:space-between;gap:12px;padding:18px 20px 14px}
+.card-id{display:flex;gap:12px;align-items:center;min-width:0}
+.avatar{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:16px;flex-shrink:0}
+.card-name{font-size:16px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{font-size:11px;color:var(--text-faint);margin-top:3px;display:flex;gap:8px;align-items:center}
+.tag{font-size:10px;font-weight:600;padding:2px 7px;background:var(--bg-el);border:1px solid var(--bg-border);color:var(--text-muted)}
+.pill{font-size:11px;font-weight:700;padding:5px 10px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;align-self:flex-start}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.red{background:var(--c-red-bg);color:var(--c-red)} .pill.green{background:var(--c-green-bg);color:var(--c-green)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bg-border)}
+.stat{padding:14px 16px;border-right:1px solid var(--bg-border);cursor:pointer}
+.stat:last-child{border-right:none}
+.stat:hover{background:var(--bg-el)}
+.stat-lbl{font-size:9px;font-weight:700;letter-spacing:1px;color:var(--text-faint);text-transform:uppercase}
+.stat-val{font-size:22px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
+.stat-val.red{color:var(--c-red)} .stat-val.yel{color:var(--c-yellow)} .stat-val.grn{color:var(--c-green)}
+.prog{padding:12px 20px;border-top:1px solid var(--bg-border)}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text-faint);margin-bottom:6px}
+.prog-row b{color:var(--text-1)}
+.track{height:4px;background:var(--bg-el2)} .fill{height:100%;background:var(--brand)}
+.actions{display:flex;border-top:1px solid var(--bg-border)}
+.actions button{flex:1;font:600 12px var(--font);padding:12px 8px;background:none;border:none;border-right:1px solid var(--bg-border);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.actions button:last-child{border-right:none}
+.actions button:hover{color:var(--brand-text);background:var(--brand-soft)}
+.actions button::after{content:'>';font-weight:800;color:var(--brand-text);opacity:0;transform:translateX(-4px);transition:all .15s}
+.actions button:hover::after{opacity:1;transform:none}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:500}
+.overlay.open{display:flex}
+.modal{width:min(640px,92vw);background:var(--bg-card);border:1px solid var(--bg-border);box-shadow:var(--shadow)}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--bg-border);display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.modal-head::after{content:'';position:absolute;left:24px;bottom:-1px;width:48px;height:3px;background:var(--brand)}
+.modal-head h3{font-size:20px;font-weight:800;letter-spacing:-.4px;margin-top:4px}
+.modal-x{background:none;border:none;color:var(--text-faint);font-size:20px;cursor:pointer}
+.modal-body{padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bg-border);font-size:13px}
+.row a{color:var(--brand-text);text-decoration:none;font-family:Consolas,monospace}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--bg-border);display:flex;justify-content:space-between;align-items:center}
+
+.notes{max-width:760px;font-size:13px;color:var(--text-muted);line-height:1.7;border-left:3px solid var(--brand);padding:4px 0 4px 16px}
+.notes b{color:var(--text-1)}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <button data-b="accenture" class="on" onclick="setBrand('accenture')">Accenture</button>
+  <button data-b="cnh" onclick="setBrand('cnh')">CNH</button>
+  <button data-b="vale" onclick="setBrand('vale')">Vale</button>
+  <button onclick="toggleTheme()">Tema</button>
+  <button onclick="document.getElementById('ov').classList.add('open')">Modal</button>
+</div>
+
+<aside class="side">
+  <div class="side-head">
+    <div class="client-logo" id="clientLogo"><img id="clientLogoImg" src="../public/brand/accenture-dark.svg" alt=""></div>
+    <div class="app-id">
+      <div class="app-icon"><svg width="20" height="20" viewBox="0 0 512 512"><path d="M 44,329 L 132,329 L 168,395 L 256,132 L 329,329 L 468,329" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="app-name">Backlog Health</div><div class="app-sub">DevOps Intelligence</div></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">Visão</div>
+    <a class="active" href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6"/><rect x="9" y="1" width="6" height="6"/><rect x="1" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/></svg>Dashboard</a>
+    <a href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="2.5"/><circle cx="11" cy="5" r="2.5"/><path d="M1 14c0-2.2 1.8-4 4-4s4 1.8 4 4M9.5 10.2c.5-.1 1-.2 1.5-.2 2.2 0 4 1.8 4 4"/></svg>Team Capacity</a>
+    <a href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="11"/><path d="M5 1v4M11 1v4M1 7h14"/></svg>Delivery Plan</a>
+    <div class="nav-sec">Ritual</div>
+    <a href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4l2.5 1.5"/></svg>Daily Standup</a>
+    <a href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5C4.4 1.5 1.5 4.1 1.5 7.3c0 1.7.8 3.3 2.1 4.3L3 13.5l2.2-1.1A7 7 0 008 13c3.6 0 6.5-2.6 6.5-5.7S11.6 1.5 8 1.5z"/></svg>Copilot AI</a>
+  </nav>
+  <div class="side-foot">
+    <a href="#">Feedback</a>
+    <a href="#">Configurações</a>
+    <div class="pb" id="pb1"></div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div>
+      <div class="eyebrow" id="eyebrow">Accenture</div>
+      <h1>Saúde do backlog</h1>
+      <div class="top-meta">2 projetos · 2 organizações · atualizado 10:53</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost">Review Mensal</button>
+      <button class="btn btn-primary">Atualizar</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="filters">
+      <span class="chip on">Todos</span><span class="chip">Crítico</span><span class="chip">Atenção</span><span class="chip">Saudável</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-lbl">Projetos</div><div class="kpi-val">2</div><div class="kpi-sub">monitorados</div></div>
+      <div class="kpi"><div class="kpi-lbl">Itens no backlog</div><div class="kpi-val">421</div><div class="kpi-sub">total</div></div>
+      <div class="kpi"><div class="kpi-lbl">Abertos</div><div class="kpi-val">110</div><div class="kpi-sub">em andamento</div></div>
+      <div class="kpi"><div class="kpi-lbl">Pendências</div><div class="kpi-val red">71</div><div class="kpi-sub">precisam de atenção</div></div>
+    </div>
+
+    <div class="sec-title"><h2>Projetos</h2><a href="#">Monitorar novo projeto &gt;</a></div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-strip red"></div>
+        <div class="card-head">
+          <div class="card-id"><div class="avatar" style="background:#db2777">M</div><div style="min-width:0"><div class="card-name">MMS - MMS Team</div><div class="card-meta"><span class="tag">CNH</span>Todas as sprints · User Story</div></div></div>
+          <span class="pill red">Crítico</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-lbl">Total</div><div class="stat-val">419</div></div>
+          <div class="stat"><div class="stat-lbl">Bugs</div><div class="stat-val red">12</div></div>
+          <div class="stat"><div class="stat-lbl">Sem estimativa</div><div class="stat-val red">34</div></div>
+          <div class="stat"><div class="stat-lbl">Sem responsável</div><div class="stat-val yel">25</div></div>
+        </div>
+        <div class="prog"><div class="prog-row"><span>Concluído / Total</span><b>1 / 28 · 4%</b></div><div class="track"><div class="fill" style="width:4%"></div></div></div>
+        <div class="actions"><button>Detalhes</button><button>Daily</button><button>Burndown</button><button>UAT</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-strip green"></div>
+        <div class="card-head">
+          <div class="card-id"><div class="avatar" style="background:#ca8a04">G</div><div style="min-width:0"><div class="card-name">GRM - GRM Team Support</div><div class="card-meta"><span class="tag">VALE</span>Todas as sprints · User Story</div></div></div>
+          <span class="pill green">Saudável</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-lbl">Total</div><div class="stat-val">2</div></div>
+          <div class="stat"><div class="stat-lbl">Bugs</div><div class="stat-val grn">0</div></div>
+          <div class="stat"><div class="stat-lbl">Sem estimativa</div><div class="stat-val grn">0</div></div>
+          <div class="stat"><div class="stat-lbl">Sem responsável</div><div class="stat-val grn">0</div></div>
+        </div>
+        <div class="prog"><div class="prog-row"><span>Concluído / Total</span><b>0 / 1 · 0%</b></div><div class="track"><div class="fill" style="width:0%"></div></div></div>
+        <div class="actions"><button>Detalhes</button><button>Daily</button><button>Burndown</button><button>UAT</button></div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <b>O que muda no redesign (IT-11):</b> cantos retos e divisórias finas no lugar de cartões arredondados;
+      títulos grandes com "eyebrow" e o símbolo <b>&gt;</b> da Accenture; item ativo da sidebar com barra na cor da marca;
+      KPIs numa faixa única com destaque da marca; ações do card como faixa de botões com <b>&gt;</b> no hover;
+      modal com sublinhado da marca. Cores de saúde (verde/amarelo/vermelho) continuam semânticas.
+      "Powered by Accenture" fixo no rodapé da sidebar, qualquer que seja a marca.
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="eyebrow">MMS - MMS Team</div><h3>Itens sem estimativa</h3></div>
+      <button class="modal-x" onclick="document.getElementById('ov').classList.remove('open')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="row"><a href="#">#48213</a><span>Ajustar integração de pedidos</span><span class="tag">Active</span></div>
+      <div class="row"><a href="#">#48220</a><span>Tela de aprovação de compras</span><span class="tag">New</span></div>
+      <div class="row"><a href="#">#48231</a><span>Relatório de faturamento</span><span class="tag">New</span></div>
+    </div>
+    <div class="modal-foot"><div class="pb" id="pb2"></div><button class="btn btn-primary">Abrir no Azure DevOps</button></div>
+  </div>
+</div>
+
+<script>
+function pb(id){
+  document.getElementById(id).innerHTML='<span>Powered by</span><img alt="Accenture" style="height:13px" src="../public/brand/'+(document.documentElement.dataset.theme==='dark'?'accenture-dark':'accenture')+'.svg">';
+}
+var LOGOS={accenture:['accenture.svg','accenture-dark.svg'],cnh:['cnh.png','cnh-white.png'],vale:['vale.png',null]};
+var NAMES={accenture:'Accenture',cnh:'CNH',vale:'Vale'};
+var brand='accenture';
+function render(){
+  var dark=document.documentElement.dataset.theme==='dark', l=LOGOS[brand];
+  document.getElementById('clientLogoImg').src='../public/brand/'+((dark&&l[1])||l[0]);
+  document.getElementById('clientLogo').classList.toggle('plate',dark&&!l[1]);
+  document.getElementById('eyebrow').textContent=NAMES[brand];
+  pb('pb1');pb('pb2');
+}
+function setBrand(b){
+  brand=b;document.documentElement.dataset.brand=b;
+  document.querySelectorAll('.proto-bar [data-b]').forEach(function(x){x.classList.toggle('on',x.dataset.b===b);});
+  render();
+}
+function toggleTheme(){var h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';render();}
+render();
+</script>
+</body>
+</html>

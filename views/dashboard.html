@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <title>Backlog Health Dashboard</title>
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-<script>(function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);if(navigator.userAgent.indexOf('Electron')!==-1)document.body.classList.add('electron-app');})();</script>
+<script>(function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);try{var b=JSON.parse(localStorage.getItem('branding')||'null');if(b&&b.primary){var s=document.documentElement.style;s.setProperty('--brand',b.primary);s.setProperty('--brand-2',b.secondary||b.primary);s.setProperty('--brand-on',b.on||'#FFFFFF');document.documentElement.dataset.brand=b.preset||'';}}catch(e){}if(navigator.userAgent.indexOf('Electron')!==-1)document.body.classList.add('electron-app');})();</script>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/snmcp.css">
 </head>
 <body class="dashboard-body">
@@ -16,13 +17,12 @@
   <aside class="sidebar">
     <div class="sidebar-logo">
       <div class="sidebar-logo-row">
-        <div class="sidebar-logo-icon"><img src="/icons/icon.svg" width="28" height="28" alt="Backlog Health" style="display:block;border-radius:6px;"></div>
+        <div class="sidebar-logo-icon"><svg class="app-icon" width="28" height="28" viewBox="0 0 512 512" role="img" aria-label="Backlog Health"><rect class="ai-bg" width="512" height="512" rx="118"/><line class="ai-base" x1="44" y1="329" x2="468" y2="329" stroke-width="4"/><path class="ai-line" d="M 44,329 L 132,329 L 168,395 L 256,132 L 329,329 L 468,329" fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle class="ai-dot" cx="256" cy="132" r="20"/></svg></div>
         <div>
           <div class="sidebar-logo-name">Backlog Health</div>
           <div class="sidebar-logo-sub">DEVOPS INTELLIGENCE</div>
         </div>
       </div>
-      <div class="sidebar-logo-meta">{{SUBTITLE}}</div>
       <div class="sidebar-version">v{{VERSION}}</div>
     </div>
 
@@ -77,6 +77,7 @@
         </span>
         <span class="sl-label">Minimizar</span>
       </button>
+      <div class="powered-by powered-by--sidebar" data-powered-by></div>
     </div>
   </aside>
 
@@ -116,6 +117,10 @@
 
     <!-- Top bar -->
     <div class="topbar">
+      <div class="topbar-left">
+        <div class="brand-logo-box page-brand"><img data-brand-logo src="/brand/accenture.svg" alt="Accenture"></div>
+        <div class="page-meta">{{SUBTITLE}}</div>
+      </div>
       <div class="topbar-right">
         {{SOURCE_TOGGLE}}
         <div class="lang-switcher">
@@ -123,8 +128,8 @@
           <button class="btn-lang" data-lang="en" onclick="setLocale('en')" title="English">EN</button>
           <button class="btn-lang" data-lang="es" onclick="setLocale('es')" title="Español">ES</button>
         </div>
-        <button class="btn-theme" id="btnTheme" onclick="toggleTheme()" title="Tema claro">☀️</button>
-        <button class="btn-refresh" id="btnRefresh" onclick="doRefresh()" data-i18n-title="btn_refresh" title="Atualizar">↻</button>
+        <button class="btn-theme" id="btnTheme" onclick="toggleTheme()" title="Tema claro"><svg class="ic-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/></svg><svg class="ic-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 016.4 2.5a5.5 5.5 0 107.1 7.1z"/></svg></button>
+        <button class="btn-refresh" id="btnRefresh" onclick="doRefresh()" data-i18n-title="btn_refresh" title="Atualizar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
         <div class="topbar-meta">
           <div class="timer" id="timer">…</div>
           <div class="update" id="lastUpdate">{{LAST_UPDATE}}</div>
@@ -140,7 +145,7 @@
         <button class="fchip" data-health="red" onclick="toggleHealthFilter(this)"><span class="fchip-dot" style="background:var(--c-red)"></span><span data-i18n="filter_critical">Critical</span></button>
         <button class="fchip" data-health="yellow" onclick="toggleHealthFilter(this)"><span class="fchip-dot" style="background:var(--c-yellow)"></span><span data-i18n="filter_attention">Attention</span></button>
         <button class="fchip" data-health="green" onclick="toggleHealthFilter(this)"><span class="fchip-dot" style="background:var(--c-green)"></span><span data-i18n="filter_healthy">Healthy</span></button>
-        <button class="btn-health-cfg" onclick="openHealthConfig()" title="Configurar critérios de saúde">&#9881;</button>
+        <button class="btn-health-cfg" onclick="openActiveHealthConfig()" data-i18n-title="health_cfg_title" title="Critérios de saúde"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
       </div>
       <div class="cards-toolbar-right">
         <button class="btn-view-toggle" id="btnViewToggle" onclick="toggleView()" title="Alternar visualização">
@@ -194,7 +199,7 @@
         <div class="modal-sub" id="modal-sub"></div>
       </div>
       <div class="modal-actions">
-        <button class="modal-refresh" type="button" id="btnRefreshDetail" onclick="loadDetailData(_detailProject, _detailSprints)" data-i18n-title="detail_refresh_title" title="Atualizar dados">↻</button>
+        <button class="modal-refresh" type="button" id="btnRefreshDetail" onclick="loadDetailData(_detailProject, _detailSprints)" data-i18n-title="detail_refresh_title" title="Atualizar dados"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
         <button class="modal-maximize" type="button" id="btnMaximize" onclick="toggleMaximize()" data-i18n-title="detail_maximize" title="Maximizar">⤢</button>
         <button class="modal-close" type="button" onclick="closeDetailsBtn()">✕</button>
       </div>
@@ -208,7 +213,7 @@
     <div class="daily-head">
       <div class="daily-head-title" data-i18n="daily_title">📅 Daily Standup</div>
       <div class="daily-head-actions">
-        <button class="modal-refresh" id="btnDailyRefresh" onclick="refreshDaily()" title="Refresh">↻</button>
+        <button class="modal-refresh" id="btnDailyRefresh" onclick="refreshDaily()" title="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
         <button class="modal-maximize" id="btnDailyMax" onclick="toggleDailyMaximize()" data-i18n-title="daily_expand" title="Expandir">⤢</button>
         <button class="modal-close" onclick="closeDaily()" data-i18n-title="btn_close" title="Fechar">✕</button>
       </div>
@@ -415,7 +420,7 @@
     <div class="modal-head">
       <div class="modal-title">UAT — <span id="uat-modal-title"></span></div>
       <div class="modal-actions">
-        <button class="modal-refresh" id="uat-refresh-btn" type="button" onclick="refreshUAT()" title="Refresh">↻</button>
+        <button class="modal-refresh" id="uat-refresh-btn" type="button" onclick="refreshUAT()" title="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
         <button class="modal-maximize" id="uat-modal-max" type="button" onclick="toggleUATMax()">⤢</button>
         <button class="modal-close" type="button" onclick="closeUAT()">✕</button>
       </div>
@@ -443,10 +448,14 @@
 <div id="report-modal" class="modal-overlay" onclick="closeReportOverlay(event)">
   <div class="modal-box report-modal-box">
     <div class="modal-head">
-      <div class="modal-title">Monthly Review — <span id="report-modal-title"></span></div>
+      <div class="modal-title-row">
+        <div class="brand-logo-box modal-brand"><img data-brand-logo src="/brand/accenture.svg" alt="Accenture"></div>
+        <span class="topbar-brand-sep"></span>
+        <div class="modal-title">Monthly Review — <span id="report-modal-title"></span></div>
+      </div>
       <div class="modal-actions">
         <select id="report-month-sel" class="report-month-sel" onchange="reportChangeMonth(this.value)"></select>
-        <button class="modal-refresh" id="report-refresh-btn" type="button" onclick="reportRefresh()" title="Refresh">↻</button>
+        <button class="modal-refresh" id="report-refresh-btn" type="button" onclick="reportRefresh()" title="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
         <button class="btn-ai-report" type="button" onclick="reportOpenCopilot()" title="Analisar com IA">✦ IA</button>
         <button class="btn-sn-config" type="button" onclick="openReportSnConfig()" title="Configurar Service Now">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 5a3 3 0 100 6A3 3 0 008 5zm0 4.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/><path d="M14.45 9.05l-.9-.52a5.84 5.84 0 000-1.06l.9-.52a.75.75 0 00.27-1.02l-1-1.73a.75.75 0 00-1.02-.28l-.9.52a5.93 5.93 0 00-.92-.53V2.75A.75.75 0 0010 2H6a.75.75 0 00-.75.75V3.9a5.93 5.93 0 00-.92.53l-.9-.52a.75.75 0 00-1.02.28l-1 1.73a.75.75 0 00.27 1.02l.9.52a5.84 5.84 0 000 1.06l-.9.52a.75.75 0 00-.27 1.02l1 1.73a.75.75 0 001.02.28l.9-.52c.29.2.6.37.92.53v1.17c0 .41.34.75.75.75h4a.75.75 0 00.75-.75v-1.17c.32-.16.63-.33.92-.53l.9.52a.75.75 0 001.02-.28l1-1.73a.75.75 0 00-.27-1.02z"/></svg>

@@ -74,22 +74,22 @@ function buildSummaryBar(results) {
   const issueClass = totalIssues > 0 ? ' sum-val--warn' : '';
   return `<div class="sum-bar" id="sum-bar">
     <div class="sum-stat">
-      <div class="sum-lbl" data-i18n="sum_projects">Projects</div>
+      <div class="sum-lbl"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-i18n="sum_projects">Projects</span></div>
       <div class="sum-val">${ok.length}</div>
       <div class="sum-sub" data-i18n="sum_monitored">monitored</div>
     </div>
     <div class="sum-stat">
-      <div class="sum-lbl" data-i18n="sum_items">Total Itens</div>
+      <div class="sum-lbl"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i18n="sum_items">Total Itens</span></div>
       <div class="sum-val" id="sum-workitems">${totalItems}</div>
       <div class="sum-sub" data-i18n="sum_in_backlog">no backlog</div>
     </div>
     <div class="sum-stat">
-      <div class="sum-lbl" data-i18n="sum_open">Itens Abertos</div>
+      <div class="sum-lbl"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 2"/></svg><span data-i18n="sum_open">Itens Abertos</span></div>
       <div class="sum-val" id="sum-open">${totalOpen}</div>
       <div class="sum-sub" data-i18n="sum_open_sub">em aberto</div>
     </div>
     <div class="sum-stat">
-      <div class="sum-lbl" data-i18n="sum_issues">Issues</div>
+      <div class="sum-lbl"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span data-i18n="sum_issues">Issues</span></div>
       <div class="sum-val${issueClass}" id="sum-issues">${totalIssues || '—'}</div>
       <div class="sum-sub" data-i18n="sum_need_attention">need attention</div>
     </div>

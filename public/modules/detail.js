@@ -82,7 +82,7 @@ function initSprintColSelector() {
 
 export async function loadDetailData(project, selectedSprints = _detailState.sprints) {
   const btnRefreshDetail = document.getElementById('btnRefreshDetail');
-  if (btnRefreshDetail) { btnRefreshDetail.disabled = true; btnRefreshDetail.textContent = '\u23f3'; }
+  if (btnRefreshDetail) { btnRefreshDetail.disabled = true; }
   document.getElementById('modal-sub').textContent = t('detail_loading');
   document.getElementById('modal-body').innerHTML = '<div class="modal-loading">' + t('detail_fetching') + '</div>';
   try {
@@ -120,7 +120,7 @@ export async function loadDetailData(project, selectedSprints = _detailState.spr
   } catch(e) {
     document.getElementById('modal-body').innerHTML = '<p style="color:#f87171;padding:20px">Erro: ' + e.message + '</p>';
   } finally {
-    if (btnRefreshDetail) { btnRefreshDetail.disabled = false; btnRefreshDetail.textContent = '\u21bb'; }
+    if (btnRefreshDetail) { btnRefreshDetail.disabled = false; }
   }
 }
 

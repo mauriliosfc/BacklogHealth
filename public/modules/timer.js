@@ -41,6 +41,7 @@ export async function doRefresh() {
     const newUpdate = doc.getElementById('lastUpdate');
     if (newUpdate) document.getElementById('lastUpdate').textContent = newUpdate.textContent;
     applyTranslations();
+    window.renderSnHealthTooltips?.();
     initFilters();
     applyOrder();
     applyAliases();

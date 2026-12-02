@@ -1,5 +1,6 @@
 // ── Monthly Review — pickers + incidents modal ────────────────────────────────
 // Callbacks injetados por report.js em initPickerCallbacks() para evitar dep circular.
+import { brandingForExport, getBranding } from './branding.js';
 import { S } from './report-state.js';
 import { _esc } from './report-charts.js';
 import { t } from './i18n.js';
@@ -218,7 +219,7 @@ export function reportOpenFieldPicker(idx) {
         <option value="single"${currentBarColor ? ' selected' : ''}>${t('rpt_color_single')}</option>
       </select>
       <div id="report-bar-color-picker"${!currentBarColor ? ' style="display:none"' : ''}>
-        <input type="color" id="report-bar-color-input" value="${currentBarColor || '#8b5cf6'}"
+        <input type="color" id="report-bar-color-input" value="${currentBarColor || getBranding()?.primary || '#A100FF'}"
           style="margin-top:6px;width:100%;height:32px;border:none;padding:0;cursor:pointer;background:none">
       </div>
     </div>`;
@@ -431,7 +432,7 @@ export function reportOpenIncChartPicker(idx) {
           <option value="single"${curGbColor ? ' selected' : ''}>${t('rpt_color_single')}</option>
         </select>
         <div id="report-inc-groupby-color-picker"${!curGbColor ? ' style="display:none"' : ''}>
-          <input type="color" id="report-inc-groupby-color-input" value="${curGbColor || '#3b82f6'}"
+          <input type="color" id="report-inc-groupby-color-input" value="${curGbColor || getBranding()?.primary || '#A100FF'}"
             style="margin-top:6px;width:100%;height:32px;border:none;padding:0;cursor:pointer;background:none">
         </div>
       </div>
@@ -859,7 +860,7 @@ export function reportOpenReqChartPicker(idx) {
           <option value="single"${curGbColor ? ' selected' : ''}>${t('rpt_color_single')}</option>
         </select>
         <div id="report-req-groupby-color-picker"${!curGbColor ? ' style="display:none"' : ''}>
-          <input type="color" id="report-req-groupby-color-input" value="${curGbColor || '#3b82f6'}"
+          <input type="color" id="report-req-groupby-color-input" value="${curGbColor || getBranding()?.primary || '#A100FF'}"
             style="margin-top:6px;width:100%;height:32px;border:none;padding:0;cursor:pointer;background:none">
         </div>
       </div>
@@ -1985,7 +1986,8 @@ export async function exportReportHtml() {
   const title    = `Review Mensal — ${project}${month ? ' — ' + month : ''}`;
   const now      = new Date().toLocaleString('pt-BR');
 
-  const css = await fetch('/style.css').then(r => r.text()).catch(() => '');
+  const css   = await fetch('/style.css').then(r => r.text()).catch(() => '');
+  const brand = await brandingForExport(theme);
 
   const clone = body.cloneNode(true);
   clone.querySelectorAll('.report-chart-edit-btn, .report-field-picker, .report-picker-overlay').forEach(el => el.remove());
@@ -2008,7 +2010,7 @@ export async function exportReportHtml() {
   });
 
   const html = `<!DOCTYPE html>
-<html lang="pt-BR" data-theme="${theme}">
+<html lang="pt-BR" data-theme="${theme}" style="${brand.rootStyle}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2018,10 +2020,13 @@ export async function exportReportHtml() {
 body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .report-modal-body{height:auto!important;overflow:visible!important;max-height:none!important}
 ${css}
+${brand.css}
 </style>
 </head>
 <body class="report-body">
 <div style="position:sticky;top:0;z-index:100;padding:10px 24px;background:var(--bg-card);border-bottom:1px solid var(--bg-border);display:flex;align-items:center;gap:12px">
+  ${brand.logoHTML}
+  ${brand.logoHTML ? '<span class="topbar-brand-sep"></span>' : ''}
   <span style="font-size:13px;font-weight:700;color:var(--text-1)">Backlog Health</span>
   <span style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted)">Service Delivery Report</span>
   <span style="margin-left:auto;font-size:11px;color:var(--text-faint)">${title} &nbsp;&middot;&nbsp; ${now}</span>
@@ -2029,6 +2034,7 @@ ${css}
 <div class="report-modal-body" style="padding:24px 28px">
 ${clone.innerHTML}
 </div>
+<footer class="report-footer">${brand.poweredBy}</footer>
 <script>
 (function(){
   var body=document.querySelector('.report-modal-body');
