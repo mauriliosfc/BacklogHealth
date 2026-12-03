@@ -315,7 +315,7 @@ npm run test:coverage   # exibe cobertura por arquivo
 - Mensagens de teste em português
 - Framework: Jest (`jest.config.js` na raiz, `clearMocks: true`)
 
-### Estado atual: 943 testes, 52 suites, todos passando
+### Estado atual: 946 testes, 52 suites, todos passando
 
 | Arquivo | Cobertura |
 |---|---|
@@ -364,6 +364,7 @@ npm run test:coverage   # exibe cobertura por arquivo
 | 177 | Modo SSO do SN: navegador só faz login; dados pela Table API com a sessão, limite de 8 simultâneas + retry 202/429 | Sessão SSO aceita ~12 transações; acima disso 202 sem corpo virava "zero" — não aumentar o paralelismo |
 | 179 | Login SSO em Node controlando o Edge por CDP (`--remote-debugging-pipe`), sem Python/Playwright | EXE ~80 MB, sem instalação; casos especiais portados do `mfa-servicenow-mcp` com `// Origem:` — antes de mudar `snMcp/`, ler `docs/sn-sso.md` e `docs/sn-sso-upstream.md` |
 | 181 | Nome/formato de perfil e sessão iguais aos do MCP (`session-edge/profile_<host>_<user>`) | Migração da 1.3.x sem novo login — não renomear |
+| 226 | Edge do SSO aberto sem `__COMPAT_LAYER` (`edgeEnv`) | Com o modo de compatibilidade do Windows herdado o Edge sai na hora ("profile in use" com 0 processos) — não remover |
 | 182 | `npm run check:sn-upstream` + `snMcp/upstream.json` | Ao portar correção do original, atualizar `referenceVersion` e o histórico em `docs/sn-sso-upstream.md` |
 | 185 | Perfil do tipo em `utils/workItemProfile.js`; `User Story`/`Task` legados com `states: null` | Nunca trocar as listas literais dos legados — usar `profile.states?.x ?? <lista atual>`; testes de equivalência em `tests/unit/projectService.test.js` |
 | 186 | Estimativa e estados de tipos novos resolvidos no setup e gravados no projeto | Falha na API não bloqueia o save; `estimateField: null` = sem estimativa ("—", não penaliza a saúde) |
