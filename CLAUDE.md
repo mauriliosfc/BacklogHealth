@@ -35,7 +35,7 @@ dash_azure_gestao_pessoal/
 │   ├── preload.js         ← contextBridge — expõe electronAPI ao renderer (themeChanged, localeChanged, updater events)
 │   ├── splash.html        ← janela de carregamento autocontida (sem servidor); também vira build/splash.bmp
 │   ├── splashPrefs.js     ← resolveLang, resolveTheme, splashText, readPrefs/writePrefs (userData/splash.json)
-│   └── updater.js         ← checkForUpdates, downloadUpdate, launchAndQuit (/S --force-run; GitHub Releases API)
+│   └── updater.js         ← checkForUpdates (Azure Blob latest.json; sem config cai no GitHub), downloadUpdate (confere SHA-256), launchAndQuit (/S --force-run)
 ├── handlers/              ← funções puras async — sem req/res, reutilizáveis por HTTP ou Electron IPC
 │   ├── utils.js           ← HttpError, httpError(), readBody()
 │   ├── state.js           ← singleton cachedHTML (getter/setter)
@@ -54,6 +54,8 @@ dash_azure_gestao_pessoal/
 │   ├── workItemProfile.js ← getWorkItemProfile, readEstimate, statesOr (perfil do tipo de item principal)
 │   ├── orgs.js            ← orgIdFor, getDisplayName, assignProjectKeys (funções puras de organização)
 │   ├── snInstances.js     ← normalizeSnInstances, snIdFor, uniqueSnId, snPublic (funções puras de instâncias SN)
+│   ├── updateSecret.js    ← encryptSecret/decryptSecret do SAS de leitura embutido (AES-256-GCM)
+│   ├── updateCfg.js       ← template (baseUrl, sas cifrado) preenchido só no build pelo release.js
 │   ├── brandPresets.js    ← BRAND_PRESETS (Accenture, CNH, Vale), resolveBranding, contrastText, validateLogoDataUrl
 │   ├── paginate.js        ← paginatedItems (lotes de 200)
 │   └── iterMap.js         ← fetchIterMap (classificationnodes + fallback team)
@@ -313,7 +315,7 @@ npm run test:coverage   # exibe cobertura por arquivo
 - Mensagens de teste em português
 - Framework: Jest (`jest.config.js` na raiz, `clearMocks: true`)
 
-### Estado atual: 915 testes, 50 suites, todos passando
+### Estado atual: 943 testes, 52 suites, todos passando
 
 | Arquivo | Cobertura |
 |---|---|
@@ -354,6 +356,7 @@ npm run test:coverage   # exibe cobertura por arquivo
 | 164 | `nativeTheme.on('updated')` + `ipcMain.on('theme-changed')` | OS-level usa `nativeTheme`; toggle interno envia `theme-changed` via IPC — ambos chamam `win.setTitleBarOverlay(colors)` |
 | 165 | Modais com `top: 36px; left: var(--sidebar-w)` no Electron | Botões nativos do Windows são renderizados acima de qualquer CSS z-index — modal começa abaixo da barra; sidebar-collapsed usa `left: var(--sidebar-w-col)` |
 | 166 | Padrão de view: cada `open*` esconde todos os siblings | `openDeliveryPlan` esconde `#tc-view`; `openTeamCapacity` esconde `#dp-view`; `showDashboardView` esconde ambos — manter consistente ao adicionar novas views |
+| 225 | Atualização pelo Azure Blob (`backloghealthsystem/builds`, `latest.json` + `v<versão>/`), SAS só leitura cifrado em `utils/updateCfg.js` no build | Nunca commitar `updateCfg.js`/`feedbackCfg.js` preenchidos nem embutir chave da conta; publicar com `node scripts/release.js <versão> [--github]` |
 | 167 | `electron/updater.js` com native `https` | Sem `electron-updater` (exige code signing); GitHub API retorna nomes de asset com pontos (`Backlog.Health.Setup.x.x.x.exe`) — filtro `/setup/i.test(a.name)` continua funcionando |
 | 168 | Queries SN: datas com `new Date(y, m-1, d, h, min, sec).toISOString()` | `"YYYY-MM-DDT00:00:00Z"` é UTC — no BRT (UTC-3) corresponde às 21h do dia anterior; divergência causava contagens diferentes das exibidas no SN e nas extrações Excel |
 | 169 | Encerramento de incidente = apenas `resolved_at`; `closed_at` ignorado em todos os cálculos | Double-count ao usar `OR closed_at`; `closed_at` sem `resolved_at` não representa trabalho concluído — regra aplicada nos 5 locais onde isso é calculado (`incClosedQuery`, `incClosedQ` do histórico, `incAvgResolutionDays`, `fetchSnIncidentBacklog` mode='closed', `calcMttrByPriority`) |
