@@ -1,7 +1,7 @@
 const { EventEmitter } = require('events');
 const { PassThrough } = require('stream');
 const nodePath = require('path');
-const { createCdpConnection, findEdge, edgeArgs, launchEdge, killProfileProcesses } = require('../../../snMcp/cdpPipe');
+const { createCdpConnection, findEdge, edgeArgs, edgeEnv, launchEdge, killProfileProcesses } = require('../../../snMcp/cdpPipe');
 
 function pipePair() {
   const toBrowser = new PassThrough();
@@ -135,6 +135,14 @@ describe('launchEdge', () => {
     expect(() => launchEdge({ exe: '' })).toThrow(expect.objectContaining({ code: 'SN_EDGE_NOT_FOUND' }));
   });
 
+  test('abre o Edge sem o modo de compatibilidade do Windows (com ele o Edge sai na hora)', () => {
+    const { child } = fakeChild();
+    const spawnImpl = jest.fn(() => child);
+    launchEdge({ exe: 'msedge.exe', userDataDir: 'C:/p', spawnImpl, env: { PATH: 'x', __COMPAT_LAYER: 'DetectorsAppHealth' } });
+    const env = spawnImpl.mock.calls[0][2].env;
+    expect(env).toEqual({ PATH: 'x' });
+  });
+
   test('abre com pipes nos fds 3/4', () => {
     const { child } = fakeChild();
     const spawnImpl = jest.fn(() => child);
@@ -159,5 +167,17 @@ describe('launchEdge', () => {
     expect(b.hasExited()).toBe(true);
     await b.close({ graceMs: 10 });
     expect(killTreeImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe('edgeEnv', () => {
+  test('tira __COMPAT_LAYER (qualquer caixa) e mantém o resto, sem mexer no original', () => {
+    const src = { PATH: 'p', __COMPAT_LAYER: 'DetectorsAppHealth', __compat_layer: 'x', TEMP: 't' };
+    expect(edgeEnv(src)).toEqual({ PATH: 'p', TEMP: 't' });
+    expect(src.__COMPAT_LAYER).toBe('DetectorsAppHealth');
+  });
+
+  test('sem a variável devolve uma cópia igual', () => {
+    expect(edgeEnv({ A: '1' })).toEqual({ A: '1' });
   });
 });

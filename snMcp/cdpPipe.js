@@ -145,7 +145,17 @@ function killProfileProcesses(userDataDir, { execFileImpl = execFile, platform =
 }
 
 // Inicia o Edge com o pipe CDP. Retorna { child, cdp, close() }.
-function launchEdge({ exe, userDataDir, headless = false, url, spawnImpl = nodeSpawn, killTreeImpl = killTree, callTimeoutMs } = {}) {
+// Ambiente do Edge sem o modo de compatibilidade do Windows. O Windows às vezes passa a rodar o app
+// com __COMPAT_LAYER=DetectorsAppHealth (monitor de saúde de aplicativos, sem entrada no registro); a
+// variável é herdada pelo Edge, que então sai na hora com código 0 — o app via isso como "perfil em
+// uso" (achado de 2026-12-03, ver docs/sn-sso.md).
+function edgeEnv(env = process.env) {
+  const out = { ...env };
+  for (const k of Object.keys(out)) if (k.toUpperCase() === '__COMPAT_LAYER') delete out[k];
+  return out;
+}
+
+function launchEdge({ exe, userDataDir, headless = false, url, spawnImpl = nodeSpawn, killTreeImpl = killTree, callTimeoutMs, env = process.env } = {}) {
   if (!exe) {
     const err = new Error('Microsoft Edge not found.');
     err.code = 'SN_EDGE_NOT_FOUND';
@@ -154,6 +164,7 @@ function launchEdge({ exe, userDataDir, headless = false, url, spawnImpl = nodeS
   const child = spawnImpl(exe, edgeArgs({ userDataDir, headless, url }), {
     stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'],
     windowsHide: headless,
+    env: edgeEnv(env),
   });
   const cdp = createCdpConnection(child.stdio[3], child.stdio[4], { callTimeoutMs });
   let exited = false;
@@ -173,4 +184,4 @@ function launchEdge({ exe, userDataDir, headless = false, url, spawnImpl = nodeS
   return { child, cdp, close, hasExited: () => exited, exited: exitPromise };
 }
 
-module.exports = { createCdpConnection, findEdge, edgeArgs, launchEdge, killTree, killProfileProcesses };
+module.exports = { createCdpConnection, findEdge, edgeArgs, edgeEnv, launchEdge, killTree, killProfileProcesses };
