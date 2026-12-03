@@ -196,7 +196,8 @@ async function openMain(win) {
   // Checa atualização 8s após a janela aparecer (non-blocking, silencioso)
   setTimeout(async () => {
     const info = await checkForUpdates(app.getVersion());
-    if (info && !win.isDestroyed()) win.webContents.send('update:available', info);
+    // Só versão e notas vão para a página (a URL de download leva o SAS de leitura)
+    if (info && !win.isDestroyed()) win.webContents.send('update:available', { version: info.version, notes: info.notes });
   }, 8000);
 }
 
@@ -210,7 +211,7 @@ ipcMain.handle('updater:download', async (e) => {
     if (!info) return;
     _installerPath = await downloadUpdate(info.installerUrl, pct => {
       win?.webContents.send('update:progress', pct);
-    });
+    }, { fileName: info.installerName, sha256: info.sha256 });
     win?.webContents.send('update:complete');
   } catch (err) {
     win?.webContents.send('update:error', err.message);
