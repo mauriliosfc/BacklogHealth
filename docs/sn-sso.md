@@ -183,6 +183,7 @@ conectadas. Para zerar tudo, feche o app e apague `%APPDATA%\backlog-health\sn-m
 | Ondas de 401 logo após o login | Faltou `JSESSIONID`/`BIGipServer*` ou o balanceador trocou de backend | Login relê os cookies (C2); `get` absorve BIG-IP e repete (C3) |
 | `edge exited at start (profile busy)` | Processo do Edge antigo, de uma queda ou do MCP da 1.3.x, segurando o perfil | `killProfileProcesses` fecha só os processos desse `--user-data-dir` e tenta de novo |
 | Edge abre e fecha na hora | `--user-data-dir` relativo | `edgeArgs` resolve para caminho absoluto |
+| `edge exited at start (profile busy)` com **0** processos fechados, em todas as instâncias | O Windows passou a rodar o app com `__COMPAT_LAYER=DetectorsAppHealth` (monitor de saúde de aplicativos, sem entrada no registro); herdada pelo Edge, ele sai em ~250 ms com código 0 | `edgeEnv` tira `__COMPAT_LAYER` do ambiente do Edge (`launchEdge`). Para conferir: ler o ambiente do processo do app e testar o Edge com/sem a variável (achado de 2026-12-03, v1.7.2) |
 | Sem janela parado em "Pick an account" | Várias contas no Windows | Clique de mouse via CDP na conta do ID (`element.click()` não funciona nessa página) |
 | `ERR_TIMED_OUT` na Microsoft | Rede corporativa instável | Volta para a página de SSO (até 3 vezes) |
 | ID enviado cai no `login.do` comum | Preenchido antes de a página carregar | Espera `document.readyState === 'complete'` |
